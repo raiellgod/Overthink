@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+coverage/
+android/
+ios/
+pnpm-lock.yaml
+*.apk
+*.aab
+.env
+.env.*
+!.env.example
