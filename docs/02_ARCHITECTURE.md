@@ -26,3 +26,20 @@ Referências oficiais: https://supabase.com/docs/guides/database/postgres/row-le
 ## Diretrizes de implementação intensiva
 
 Preferir um único caminho de autorização server-side para as operações protegidas; escolher RPC ou Edge Functions conforme suporte comprovado a hash seguro e rate limiting. Não confiar apenas em RLS por proprietário para proteger conteúdo do titular com sessão aberta. Nunca disponibilizar conteúdo, hashes ou operações de alteração diretamente ao cliente por outra rota. Contadores de tentativas devem persistir mesmo quando o PIN falhar e resistir a concorrência. Validar acesso por ID, propriedade e relação pai/filho em todas as operações. Configurar OAuth e deep links e testar Google no APK final. A recuperação do PIN padrão permanece decisão técnica pendente: não permitir reset apenas com sessão aberta; exigir reautenticação efetiva ou prova independente. Não implementar recuperação de PIN individual. A proteção de tela não garante privacidade se alguém pegar o aparelho enquanto o conteúdo estiver visível; testar bloqueios no Android real. Não usar conteúdo real enquanto os controles não estiverem validados.
+
+### Recuperação do PIN padrão
+
+A recuperação exige uma conta autenticada e uma chave
+aleatória de 128 bits gerada pelo servidor.
+
+A chave é armazenada exclusivamente como hash SHA-256
+e exibida ao usuário no momento da geração.
+
+Cada recuperação bem-sucedida invalida a chave anterior
+e gera uma nova.
+
+A recuperação não modifica PINs individuais.
+O usuário deve guardar a chave fora do aplicativo.
+
+Sem o PIN atual ou a chave de recuperação, não existe
+redefinição automática do PIN de privacidade.

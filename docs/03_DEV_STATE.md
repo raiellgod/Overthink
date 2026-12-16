@@ -2,15 +2,15 @@
 
 Planejamento funcional aprovado. Arquitetura revisada e aprovada: PIN validado no servidor, sem criptografia ponta a ponta; detalhes técnicos pendentes de validação. Nenhum código, repositório ou APK criado ainda.
 
-| Fase | Entrega                                                    | Estado   |
-| ---- | ---------------------------------------------------------- | -------- |
-| 00   | Repositório, Expo, configurações                           | Próxima  |
-| 01   | Supabase, RLS, autenticação e proteção por PIN             | Pendente |
-| 02   | Navegação, design system, cofre e bloqueio                 | Pendente |
-| 03   | Pensamentos protegidos                                     | Pendente |
-| 04   | Pastas, projetos, ideias e transferência                   | Pendente |
-| 05   | Testes funcionais, privacidade, recuperação e documentação | Pendente |
-| 06   | APK instalado e release 1.0.0                              | Pendente |
+| Fase | Entrega                                                    | Estado       |
+| ---- | ---------------------------------------------------------- | ------------ |
+| 00   | Repositório, Expo, configurações                           | Concluída    |
+| 01   | Supabase, RLS, autenticação e proteção por PIN             | Em andamento |
+| 02   | Navegação, design system, cofre e bloqueio                 | Pendente     |
+| 03   | Pensamentos protegidos                                     | Pendente     |
+| 04   | Pastas, projetos, ideias e transferência                   | Pendente     |
+| 05   | Testes funcionais, privacidade, recuperação e documentação | Pendente     |
+| 06   | APK instalado e release 1.0.0                              | Pendente     |
 
 ## Diretrizes
 
@@ -110,6 +110,14 @@ Estado: Validação concluída — publicação pendente
 - Revisar arquivos preparados para publicação.
 - Realizar o commit da Fase 00.
 - Publicar o repositório no GitHub.
+
+### Encerramento da Fase 00
+
+- Commit: 63bdc11.
+- Repositório publicado e sincronizado com origin/main.
+- Working tree clean após publicação.
+- Ambiente Android validado em dispositivo físico.
+- Fase 01 iniciada.
 
 #### Próxima fase
 
