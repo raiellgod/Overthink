@@ -95,13 +95,10 @@ export function PinPrompt<T>({
         }
       });
 
-      const blurSubscription = AppState.addEventListener('blur', clear);
-
       return () => {
         focused.current = false;
 
         stateSubscription.remove();
-        blurSubscription.remove();
 
         clear();
       };

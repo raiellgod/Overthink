@@ -9,7 +9,7 @@
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Próxima fase: 03.
+- Próxima fase: 04.
 
 ## Cronograma de desenvolvimento
 
@@ -18,7 +18,7 @@
 | 00   | Ambiente e repositório                        | Concluída |
 | 01   | Supabase, RLS, autenticação e PIN             | Validada  |
 | 02   | Navegação, design system, cofre e bloqueio    | Concluída |
-| 03   | Pensamentos protegidos                        | Pendente  |
+| 03   | Pensamentos protegidos                        | Concluída |
 | 04   | Pastas, projetos, ideias e transferência      | Pendente  |
 | 05   | Testes funcionais, privacidade e documentação | Pendente  |
 | 06   | APK final e release 1.0.0                     | Pendente  |
@@ -240,15 +240,56 @@ integrados e testados funcionalmente nas fases 03 e 04.
 
 ## Fase 03 — Pensamentos protegidos
 
-Estado: Pendente.
+Estado: Concluída.
 
-- Listagem agrupada por data.
-- Cadastro de pensamentos.
-- Leitura protegida.
-- Edição protegida.
-- Exclusão protegida.
-- PIN individual.
+### Entregas
+
+- Listagem de pensamentos agrupada por data.
+- Cadastro com PIN padrão ou individual.
+- Leitura protegida mediante PIN.
+- Edição protegida mediante PIN.
+- Exclusão protegida mediante PIN.
+- Alteração do PIN individual.
 - Integração com as RPCs existentes.
+- Ausência de prévias de conteúdo.
+- Limpeza de conteúdo ao bloquear ou sair da tela.
+- Correção de bloqueios indevidos ao abrir o teclado.
+
+### Segurança
+
+- Validação do PIN realizada no servidor.
+- PIN padrão não permite contornar PIN individual.
+- Bloqueio manual e automático preservados.
+- Bloqueio ao minimizar o aplicativo.
+- Bloqueio ao apagar a tela.
+- Bloqueio após 60 segundos de inatividade.
+- Proteção contra capturas de tela e prévias.
+- Perdas temporárias de foco do Android não bloqueiam
+  automaticamente o cofre enquanto o aplicativo permanece ativo.
+- Nenhuma alteração nas regras de segurança do banco.
+
+### Testes Android
+
+- Cadastro com PIN padrão: aprovado.
+- Cadastro com PIN individual: aprovado.
+- Leitura protegida: aprovado.
+- Edição utilizando o teclado: aprovado.
+- Abertura e fechamento do teclado: aprovado.
+- Bloqueio ao minimizar: aprovado.
+- Bloqueio ao apagar a tela: aprovado.
+- Bloqueio por inatividade: aprovado.
+- Bloqueio manual: aprovado.
+- Proteção contra capturas: aprovado.
+- Rejeição de PIN incorreto: aprovado.
+- Isolamento entre PIN padrão e individual: aprovado.
+- Alteração de PIN e invalidação do anterior: aprovado.
+- Exclusão protegida: aprovado.
+- Nova autenticação ao reabrir pensamento: aprovado.
+- Ausência de prévias: aprovado.
+
+Total: 16/16 testes Android aprovados.
+
+Próxima fase: 04 — Pastas, projetos, ideias e transferência.
 
 ## Critérios de conclusão da versão 1.0.0
 

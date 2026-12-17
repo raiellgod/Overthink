@@ -21,9 +21,11 @@ const INACTIVITY_TIMEOUT = 60_000;
 
 export default function VaultLayout() {
   const [status, setStatus] = useState<VaultStatus>('loading');
+  const [lockReason, setLockReason] = useState('');
 
   const focused = useRef(false);
   const ready = useRef(false);
+  const locked = useRef(false);
   const generation = useRef(0);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -35,15 +37,27 @@ export default function VaultLayout() {
     }
   }, []);
 
-  const lock = useCallback(() => {
-    generation.current += 1;
-    ready.current = false;
+  const lock = useCallback(
+    (reason = 'Bloqueio manual') => {
+      if (locked.current) return;
 
-    clearTimer();
-    Keyboard.dismiss();
+      locked.current = true;
+      generation.current += 1;
+      ready.current = false;
 
-    setStatus('locked');
-  }, [clearTimer]);
+      setLockReason(reason);
+
+      clearTimer();
+      Keyboard.dismiss();
+
+      setStatus('locked');
+
+      if (__DEV__) {
+        console.info('[SECURITY] Bloqueio:', reason);
+      }
+    },
+    [clearTimer],
+  );
 
   const touch = useCallback(() => {
     if (!focused.current || !ready.current || AppState.currentState !== 'active') {
@@ -52,22 +66,28 @@ export default function VaultLayout() {
 
     clearTimer();
 
-    timer.current = setTimeout(lock, INACTIVITY_TIMEOUT);
+    timer.current = setTimeout(() => {
+      lock('Inatividade de 60 segundos');
+    }, INACTIVITY_TIMEOUT);
   }, [clearTimer, lock]);
 
   const checkSecurity = useCallback(async () => {
     if (!focused.current) return;
 
     if (AppState.currentState !== 'active') {
-      lock();
+      lock(`AppState: ${AppState.currentState}`);
       return;
     }
+
+    locked.current = false;
 
     const currentGeneration = ++generation.current;
 
     ready.current = false;
 
     clearTimer();
+
+    setLockReason('');
     setStatus('loading');
 
     const isCurrent = () =>
@@ -100,6 +120,7 @@ export default function VaultLayout() {
       if (!isCurrent()) return;
 
       ready.current = false;
+
       setStatus('error');
     }
   }, [clearTimer, lock, touch]);
@@ -109,12 +130,14 @@ export default function VaultLayout() {
       focused.current = true;
 
       const appStateSubscription = AppState.addEventListener('change', (state) => {
+        if (__DEV__) {
+          console.info('[SECURITY] AppState:', state);
+        }
+
         if (state !== 'active') {
-          lock();
+          lock(`AppState: ${state}`);
         }
       });
-
-      const blurSubscription = AppState.addEventListener('blur', lock);
 
       void checkSecurity();
 
@@ -122,9 +145,8 @@ export default function VaultLayout() {
         focused.current = false;
 
         appStateSubscription.remove();
-        blurSubscription.remove();
 
-        lock();
+        lock('Perda de foco da navegação');
       };
     }, [checkSecurity, lock]),
   );
@@ -146,6 +168,10 @@ export default function VaultLayout() {
               : 'A proteção do cofre precisa estar disponível para continuar.'
           }
         />
+
+        {__DEV__ && status === 'locked' && (
+          <AuthMessage message={`Motivo do bloqueio: ${lockReason}`} />
+        )}
 
         {status === 'loading' ? (
           <ActivityIndicator color={colors.accent} size="large" />
@@ -172,7 +198,7 @@ export default function VaultLayout() {
     <View style={styles.container} onTouchStart={touch} onTouchMove={touch}>
       <Tabs
         screenOptions={{
-          header: () => <VaultHeader onLock={lock} />,
+          header: () => <VaultHeader onLock={() => lock('Bloqueio manual')} />,
 
           tabBarActiveTintColor: colors.accent,
           tabBarInactiveTintColor: colors.muted,

@@ -158,8 +158,6 @@ export default function HomePage() {
         }
       });
 
-      const blurSubscription = AppState.addEventListener('blur', lock);
-
       if (AppState.currentState === 'active' && !submitting.current) {
         void loadStatus();
       } else {
@@ -170,7 +168,6 @@ export default function HomePage() {
         focused.current = false;
 
         appStateSubscription.remove();
-        blurSubscription.remove();
 
         lock();
       };
