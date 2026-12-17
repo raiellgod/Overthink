@@ -9,7 +9,7 @@
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Próxima fase: 02.
+- Próxima fase: 03.
 
 ## Cronograma de desenvolvimento
 
@@ -17,7 +17,7 @@
 | ---- | --------------------------------------------- | --------- |
 | 00   | Ambiente e repositório                        | Concluída |
 | 01   | Supabase, RLS, autenticação e PIN             | Validada  |
-| 02   | Navegação, design system, cofre e bloqueio    | Pendente  |
+| 02   | Navegação, design system, cofre e bloqueio    | Concluída |
 | 03   | Pensamentos protegidos                        | Pendente  |
 | 04   | Pastas, projetos, ideias e transferência      | Pendente  |
 | 05   | Testes funcionais, privacidade e documentação | Pendente  |
@@ -205,18 +205,50 @@ formatação e revisão dos arquivos preparados para commit.
 
 ## Fase 02 — Navegação, design system e cofre
 
+Estado: Concluída.
+
+### Entregas
+
+- Design tokens centralizados.
+- Paleta escura oficial implementada.
+- Tipografia Inter.
+- Ícones Lucide.
+- Navegação inferior com Pensamentos e Projetos.
+- Cabeçalho com bloqueio e configurações.
+- Rotas protegidas pela autenticação.
+- Verificação da configuração obrigatória do PIN.
+- Bloqueio manual e por inatividade.
+- Bloqueio ao minimizar o aplicativo.
+- Proteção contra capturas de tela.
+- Componente reutilizável de cartão bloqueado.
+- Componente reutilizável de solicitação de PIN.
+- Estados reutilizáveis de erro, vazio e carregamento.
+
+### Validação
+
+- Navegação validada no Android.
+- Configurações acessíveis.
+- Bloqueios e proteção de tela validados.
+- ESLint aprovado.
+- TypeScript aprovado.
+- Prettier aprovado.
+- Dependências verificadas.
+- APK de desenvolvimento atualizado.
+
+Os componentes de operações protegidas serão
+integrados e testados funcionalmente nas fases 03 e 04.
+
+## Fase 03 — Pensamentos protegidos
+
 Estado: Pendente.
 
-### Entregas previstas
-
-- Identidade visual conforme 01_DESIGN_SYSTEM.md.
-- Componentes reutilizáveis.
-- Navegação principal.
-- Interface definitiva do cofre.
-- Área de pensamentos.
-- Área de projetos.
-- Integração com a segurança existente.
-- Preservação dos bloqueios e das regras de privacidade.
+- Listagem agrupada por data.
+- Cadastro de pensamentos.
+- Leitura protegida.
+- Edição protegida.
+- Exclusão protegida.
+- PIN individual.
+- Integração com as RPCs existentes.
 
 ## Critérios de conclusão da versão 1.0.0
 

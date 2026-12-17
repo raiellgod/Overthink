@@ -7,6 +7,8 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import { colors } from './colors';
+
 export const Colors = {
   light: {
     text: '#000000',
@@ -63,3 +65,42 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+export const theme = {
+  colors,
+
+  fonts: {
+    regular: 'Inter_400Regular',
+    medium: 'Inter_500Medium',
+    semibold: 'Inter_600SemiBold',
+    bold: 'Inter_700Bold',
+  },
+
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+    xxl: 48,
+  },
+
+  radius: {
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    full: 999,
+  },
+
+  typography: {
+    caption: 12,
+    body: 14,
+    label: 16,
+    subtitle: 20,
+    title: 28,
+    brand: 32,
+  },
+
+  touchTarget: 48,
+} as const;

@@ -81,7 +81,7 @@ export default function AuthPage() {
       !recoveryInProgress &&
       mode !== 'new-password'
     ) {
-      router.replace('/home');
+      router.replace('/thoughts');
     }
   }, [session, loading, sessionError, mode, recoveryInProgress, recoveryPending]);
 

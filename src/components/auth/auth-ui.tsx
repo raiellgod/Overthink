@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/colors';
+import { theme } from '@/constants/theme';
 
 export function AuthScreen({ children }: { children: ReactNode }) {
   return (
@@ -112,14 +113,15 @@ const styles = StyleSheet.create({
   brand: {
     color: colors.accent,
     fontSize: 36,
-    fontWeight: '700',
+    fontFamily: theme.fonts.bold,
   },
   title: {
     color: colors.text,
     fontSize: 24,
-    fontWeight: '600',
+    fontFamily: theme.fonts.semibold,
   },
   description: {
+    fontFamily: theme.fonts.regular,
     color: colors.muted,
     fontSize: 15,
     lineHeight: 23,
@@ -128,10 +130,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   label: {
+    fontFamily: theme.fonts.regular,
     color: colors.text,
     fontSize: 14,
   },
   input: {
+    fontFamily: theme.fonts.regular,
     minHeight: 52,
     backgroundColor: colors.surface,
     borderRadius: 12,
@@ -153,7 +157,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: colors.background,
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: theme.fonts.semibold,
   },
   secondaryText: {
     color: colors.accent,
@@ -162,6 +166,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   message: {
+    fontFamily: theme.fonts.regular,
     color: colors.accent,
     fontSize: 14,
     lineHeight: 21,

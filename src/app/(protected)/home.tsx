@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as ScreenCapture from 'expo-screen-capture';
 import { useCallback, useRef, useState } from 'react';
 import {
@@ -315,6 +315,12 @@ export default function HomePage() {
         {mode === 'menu' && (
           <>
             <Text style={styles.status}>PIN padrão configurado</Text>
+
+            <AuthButton
+              label="Voltar ao cofre"
+              disabled={busy}
+              onPress={() => router.replace('/thoughts')}
+            />
 
             <AuthButton label="Alterar PIN" onPress={() => changeMode('change')} />
 
