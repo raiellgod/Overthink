@@ -1,9 +1,7 @@
 import * as WebBrowser from 'expo-web-browser';
 
 import { supabase } from '@/lib/supabase';
-
 import { assertPkceCrypto } from '@/lib/pkce';
-
 import { sessionSecurityService } from '@/services/session-security.service';
 
 const AUTH_REDIRECT_URL = 'overthink://auth/callback';
@@ -111,6 +109,18 @@ export const authService = {
 
     if (!data.url) {
       throw new Error('Não foi possível iniciar a autenticação.');
+    }
+
+    const authorizationUrl = new URL(data.url);
+
+    const challengeMethod = authorizationUrl.searchParams
+      .get('code_challenge_method')
+      ?.toLowerCase();
+
+    const challenge = authorizationUrl.searchParams.get('code_challenge');
+
+    if (challengeMethod !== 's256' || !challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) {
+      throw new Error('Não foi possível estabelecer uma autenticação segura.');
     }
 
     const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_REDIRECT_URL);
