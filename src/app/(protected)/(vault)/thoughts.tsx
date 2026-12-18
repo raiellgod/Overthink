@@ -19,6 +19,8 @@ import { ChangeThoughtPinForm, ThoughtForm } from '@/components/thoughts/thought
 
 import { LockedCard, PinPrompt, StatePanel } from '@/components/ui/protected-ui';
 
+import { ThoughtTransferForm } from '@/components/transfers/transfer-form';
+
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 
@@ -32,6 +34,7 @@ type Operation =
   | { type: 'change-pin'; id: string; newPin: string | null };
 
 type Screen =
+  | { kind: 'transfer'; id: string }
   | { kind: 'list' }
   | { kind: 'create' }
   | { kind: 'read'; item: Thought }
@@ -376,6 +379,10 @@ function ThoughtsContent() {
     );
   }
 
+  if (screen.kind === 'transfer') {
+    return <ThoughtTransferForm thoughtId={screen.id} onSuccess={cancel} onCancel={cancel} />;
+  }
+
   if (screen.kind === 'read') {
     const item = screen.item;
 
@@ -396,6 +403,17 @@ function ThoughtsContent() {
           onPress={() =>
             requestPin({
               type: 'edit',
+              id: item.id,
+            })
+          }
+        />
+
+        <AuthButton
+          label="Transferir para projeto"
+          secondary
+          onPress={() =>
+            setScreen({
+              kind: 'transfer',
               id: item.id,
             })
           }

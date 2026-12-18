@@ -1,6 +1,6 @@
 # Overthink — Estado de desenvolvimento 1.0
 
-Última atualização: 17/12/2026.
+Última atualização: 18/12/2026.
 
 ## Estado geral
 
@@ -9,7 +9,7 @@
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Próxima fase: 04.
+- Próxima fase: 05.
 
 ## Cronograma de desenvolvimento
 
@@ -19,7 +19,7 @@
 | 01   | Supabase, RLS, autenticação e PIN             | Validada  |
 | 02   | Navegação, design system, cofre e bloqueio    | Concluída |
 | 03   | Pensamentos protegidos                        | Concluída |
-| 04   | Pastas, projetos, ideias e transferência      | Pendente  |
+| 04   | Pastas, projetos, ideias e transferência      | Concluída |
 | 05   | Testes funcionais, privacidade e documentação | Pendente  |
 | 06   | APK final e release 1.0.0                     | Pendente  |
 
@@ -290,6 +290,47 @@ Estado: Concluída.
 Total: 16/16 testes Android aprovados.
 
 Próxima fase: 04 — Pastas, projetos, ideias e transferência.
+
+## Fase 04 — Pastas, projetos, ideias e transferência
+
+Estado: Concluída.
+
+### Entregas
+
+- CRUD de pastas, projetos e ideias.
+- Organização hierárquica do conteúdo.
+- Serviços integrados às RPCs existentes.
+- Formulários reutilizáveis.
+- Sessão temporária de Projetos.
+- Cópia e movimentação de pensamentos para projetos.
+- Cópia e movimentação de ideias para pensamentos.
+- Escolha de PIN padrão ou individual no pensamento de destino.
+- Confirmação de exclusões e transferências.
+
+### Segurança
+
+- PIN validado no servidor em cada operação protegida.
+- PIN temporário de Projetos mantido exclusivamente em memória.
+- Nenhuma persistência do PIN em claro.
+- Proteção individual dos pensamentos preservada.
+- Bloqueio manual e automático preservado.
+- Transferências realizadas por RPCs.
+- Movimentações atômicas no PostgreSQL.
+- Ausência de prévias de conteúdo protegido.
+
+### Validação Android
+
+- Sessão de Projetos: 8/8 testes aprovados.
+- Transferências e testes complementares: 10/10 aprovados.
+- Validação de PIN incorreto: aprovada.
+- Proteção contra substituição de PIN individual: aprovada.
+- Cancelamento de transferência: aprovado.
+- Bloqueio ao minimizar durante transferência: aprovado.
+- Exclusão em cascata: aprovada.
+
+Total: 18/18 testes Android aprovados.
+
+Próxima fase: 05 — Testes funcionais, privacidade e documentação.
 
 ## Critérios de conclusão da versão 1.0.0
 
