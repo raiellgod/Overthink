@@ -9,7 +9,7 @@
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Próxima fase: 05.
+- Próxima fase: 06.
 
 ## Cronograma de desenvolvimento
 
@@ -20,7 +20,7 @@
 | 02   | Navegação, design system, cofre e bloqueio    | Concluída |
 | 03   | Pensamentos protegidos                        | Concluída |
 | 04   | Pastas, projetos, ideias e transferência      | Concluída |
-| 05   | Testes funcionais, privacidade e documentação | Pendente  |
+| 05   | Testes funcionais, privacidade e documentação | Concluída |
 | 06   | APK final e release 1.0.0                     | Pendente  |
 
 ## Diretrizes de desenvolvimento
@@ -30,7 +30,7 @@
 - Entregar arquivos completos com seus caminhos.
 - Utilizar pnpm como gerenciador de dependências.
 - Utilizar o terminal do VS Code.
-- Utilizar git add antes dos commits.
+- Utilizar git add . antes dos commits.
 - Commits em inglês.
 - Documentação em português brasileiro.
 - Não publicar credenciais ou dados pessoais.
@@ -331,6 +331,93 @@ Estado: Concluída.
 Total: 18/18 testes Android aprovados.
 
 Próxima fase: 05 — Testes funcionais, privacidade e documentação.
+
+## Fase 05 — Testes funcionais, privacidade e documentação
+
+Estado: Concluída.
+
+Data: 18/12/2026.
+
+### Qualidade de código
+
+- ESLint: aprovado.
+- TypeScript: aprovado.
+- Prettier: aprovado.
+- Compatibilidade de dependências Expo: aprovada.
+- Expo Doctor: 20/20 verificações aprovadas.
+- Exportação do bundle Android: aprovada.
+- Bundle Hermes: aproximadamente 7,1 MB.
+
+### Testes automatizados
+
+| Arquivo                              | Resultado |
+| ------------------------------------ | --------- |
+| supabase/tests/phase_01_security.sql | 19/19     |
+| supabase/tests/pin_rate_limit.sql    | 5/5       |
+| supabase/tests/pin_recovery.sql      | 9/9       |
+| supabase/tests/phase_05_security.sql | 5/5       |
+| scripts/test-security-api.mjs        | 9/9       |
+
+Total: 47/47 testes automatizados aprovados.
+
+### Testes de concorrência
+
+- 40 requisições de teste.
+- 5 tentativas incorretas registradas.
+- 35 requisições bloqueadas.
+- Bloqueio global de PIN confirmado.
+- Isolamento entre usuários confirmado.
+
+### Testes integrados Android
+
+- Encerramento e reabertura com proteção: aprovado.
+- Tratamento de erro sem internet: aprovado.
+- Isolamento de conteúdo ao trocar de conta: aprovado.
+- Proteção contra capturas e prévias: aprovado.
+
+Total: 4/4 testes Android aprovados.
+
+### Auditoria de dependências
+
+A auditoria de produção identificou cinco alertas moderados,
+sem alertas críticos, altos ou baixos.
+
+- minimatch 10.2.6: dois alertas.
+- css-what 6.2.2: três alertas.
+
+O minimatch é uma dependência indireta do Expo Fingerprint.
+
+O css-what é uma dependência indireta do react-native-svg,
+por meio do css-select.
+
+A busca no código-fonte não identificou utilização direta
+das funcionalidades afetadas.
+
+A atualização do react-native-svg para 15.16.2 não elimina
+a cadeia de dependências vulnerável.
+
+Foi mantida a versão recomendada pelo Expo SDK 58,
+evitando substituições incompatíveis de dependências.
+
+Os cinco alertas permanecem registrados como risco residual.
+A análise não constitui garantia de ausência de vulnerabilidades.
+
+### Resultado consolidado
+
+- Testes SQL: 38/38.
+- Testes API: 9/9.
+- Testes integrados Android: 4/4.
+- Total da validação final: 51/51.
+- Expo Doctor: 20/20 verificações adicionais.
+
+### Encerramento
+
+- Escopo funcional da versão 1.0.0 implementado.
+- Regras de negócio e privacidade validadas.
+- Nenhuma funcionalidade adicional implementada.
+- APK definitivo ainda pendente de geração e validação.
+
+Próxima fase: 06 — APK final e release 1.0.0.
 
 ## Critérios de conclusão da versão 1.0.0
 

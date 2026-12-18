@@ -1,23 +1,403 @@
 # Overthink
 
-A private Android notebook for getting thoughts out of your head and organizing project ideas.
+Aplicativo Android de anotações pessoais e organização de ideias,
+desenvolvido com foco em simplicidade, privacidade e segurança.
 
-## Version 1.0
+O Overthink foi criado para proporcionar um espaço reservado onde
+o usuário possa registrar pensamentos, organizar projetos e desenvolver
+ideias sem expor seus conteúdos na interface do aplicativo.
 
-- Daily thoughts and thematic project folders.
-- Email/password and Google sign-in.
-- Mandatory password protection for reading and editing, without biometrics.
-- Server-validated privacy PINs; conventional cloud storage with Supabase (no end-to-end encryption).
+## Informações do projeto
 
-Stack: React Native, Expo, TypeScript, Expo Router, Supabase/PostgreSQL.
+| Informação    | Detalhe                                           |
+| ------------- | ------------------------------------------------- |
+| Versão        | 1.0.0                                             |
+| Plataforma    | Android                                           |
+| Idioma        | Português brasileiro                              |
+| Desenvolvedor | Raiel Godinho                                     |
+| Estado        | Implementação validada, aguardando APK definitivo |
 
-Status: planning approved; implementation not started. See `docs/` for canonical requirements. No production security guarantees until implementation and testing are complete.
+## Funcionalidades
 
-## License
+### Autenticação
 
-The original Overthink source code is not licensed
-for redistribution at this time.
+- Cadastro por e-mail e senha.
+- Login por e-mail e senha.
+- Login com Google.
+- Confirmação de e-mail por código OTP.
+- Recuperação de senha por código OTP.
+- Persistência segura da sessão.
+- Logout.
 
-The Expo starter template is distributed under the MIT License.
-Its original license is preserved in
-`licenses/EXPO_TEMPLATE_LICENSE`.
+### Pensamentos
+
+- Registro de pensamentos pessoais.
+- Organização cronológica por data.
+- Criação, leitura, edição e exclusão.
+- Proteção por PIN padrão ou individual.
+- Alteração do PIN individual.
+- Listagem sem prévias de conteúdo.
+- Nova validação de PIN ao reabrir um pensamento protegido.
+
+### Projetos
+
+- Criação de pastas temáticas.
+- Organização hierárquica de projetos.
+- Cadastro e gerenciamento de ideias.
+- Edição e exclusão de registros.
+- Sessão temporária de acesso mediante PIN padrão.
+- Bloqueio da sessão ao sair da área de Projetos.
+- Exclusão em cascata dos registros relacionados.
+
+### Transferência de conteúdo
+
+- Copiar pensamentos para projetos.
+- Mover pensamentos para projetos.
+- Copiar ideias para Pensamentos.
+- Mover ideias para Pensamentos.
+- Escolha de PIN padrão ou individual no pensamento de destino.
+- Confirmação antes de transferências.
+- Movimentações atômicas no banco de dados.
+
+## Privacidade e segurança
+
+A privacidade é um dos principais pilares do Overthink.
+
+O aplicativo utiliza autenticação de usuários, isolamento de dados
+e validação de PIN no servidor.
+
+### Mecanismos implementados
+
+- Autenticação pelo Supabase Auth.
+- OAuth com PKCE S256.
+- Schema privado no PostgreSQL.
+- Row Level Security (RLS).
+- Bloqueio de acesso direto às tabelas privadas.
+- Operações protegidas por funções RPC.
+- Validação de PIN no servidor.
+- Hash de PIN utilizando bcrypt.
+- Limitação de tentativas incorretas de PIN.
+- Controle de requisições concorrentes.
+- Bloqueio progressivo de tentativas.
+- Isolamento entre usuários.
+- PIN padrão obrigatório.
+- PIN individual para pensamentos.
+- Recuperação do PIN padrão mediante chave de recuperação.
+- Invalidação de chaves de recuperação anteriores.
+- Bloqueio manual.
+- Bloqueio após 60 segundos de inatividade.
+- Bloqueio ao minimizar o aplicativo.
+- Bloqueio ao apagar a tela do dispositivo.
+- Proteção contra capturas de tela no Android.
+- Proteção contra prévias nos aplicativos recentes.
+- Ausência de prévias de conteúdo protegido nas listagens.
+- Ausência de autenticação biométrica.
+
+### Limitações do modelo de segurança
+
+O Overthink utiliza armazenamento convencional em nuvem,
+com controles de acesso implementados no servidor.
+
+O aplicativo não utiliza criptografia ponta a ponta (E2EE).
+
+As proteções implementadas têm como objetivo impedir o acesso
+não autorizado pela interface e pela API, mas não oferecem garantia
+absoluta contra comprometimento do dispositivo, do servidor
+ou de credenciais administrativas.
+
+## Tecnologias utilizadas
+
+| Tecnologia                | Finalidade                          |
+| ------------------------- | ----------------------------------- |
+| React Native              | Desenvolvimento mobile              |
+| Expo SDK 58               | Ambiente e ferramentas mobile       |
+| Expo Router               | Navegação e rotas                   |
+| TypeScript                | Tipagem estática                    |
+| Supabase                  | Backend e autenticação              |
+| PostgreSQL                | Banco de dados                      |
+| Row Level Security        | Controle de acesso aos dados        |
+| PostgreSQL RPC            | Operações e validações no servidor  |
+| Expo Secure Store         | Armazenamento seguro da sessão      |
+| Expo Screen Capture       | Proteção da tela                    |
+| React Native Quick Crypto | Operações criptográficas auxiliares |
+| Lucide React Native       | Iconografia                         |
+| React Native SVG          | Renderização de ícones              |
+| Inter                     | Tipografia                          |
+| pnpm                      | Gerenciamento de dependências       |
+| ESLint                    | Qualidade de código                 |
+| Prettier                  | Padronização de código              |
+| EAS Build                 | Geração de builds Android           |
+| Git e GitHub              | Controle de versão                  |
+
+## Arquitetura
+
+O projeto utiliza uma arquitetura organizada por responsabilidades,
+separando interface, navegação, serviços, autenticação e
+comunicação com o banco de dados.
+
+```text
+Overthink/
+├── assets/
+├── docs/
+│   ├── 00_PROJECT_OVERVIEW.md
+│   ├── 01_DESIGN_SYSTEM.md
+│   ├── 02_ARCHITECTURE.md
+│   └── 03_DEV_STATE.md
+├── licenses/
+├── scripts/
+├── src/
+│   ├── app/
+│   ├── components/
+│   ├── constants/
+│   ├── hooks/
+│   ├── lib/
+│   ├── providers/
+│   ├── services/
+│   └── types/
+├── supabase/
+│   ├── migrations/
+│   └── tests/
+├── .env.example
+├── app.json
+├── eas.json
+├── package.json
+├── pnpm-lock.yaml
+└── README.md
+```
+
+### Comunicação com o backend
+
+```mermaid
+flowchart TD
+    A[Aplicativo Android] --> B[Supabase Auth]
+    A --> C[Funções RPC]
+    C --> D[Validação de identidade e PIN]
+    D --> E[Controle de tentativas]
+    D --> F[PostgreSQL - Schema privado]
+    F --> G[Pensamentos]
+    F --> H[Pastas, projetos e ideias]
+```
+
+As operações sobre conteúdos protegidos são realizadas por
+funções RPC, sem acesso direto do cliente às tabelas privadas.
+
+## Executando o projeto
+
+### Pré-requisitos
+
+- Node.js 24.
+- pnpm 10.
+- Git.
+- Visual Studio Code.
+- Projeto Supabase configurado.
+- Conta Expo para geração de builds.
+- Dispositivo Android ou emulador.
+
+### Clonar o repositório
+
+```bash
+git clone https://github.com/raiellgod/Overthink.git
+cd Overthink
+```
+
+### Instalar dependências
+
+```bash
+pnpm install --frozen-lockfile
+```
+
+### Configurar variáveis de ambiente
+
+Crie um arquivo `.env` na raiz do projeto utilizando
+o arquivo `.env.example` como referência.
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+```
+
+Preencha as variáveis com os dados do projeto Supabase.
+
+Nunca publique credenciais administrativas, senhas,
+chaves de serviço ou arquivos de assinatura.
+
+As variáveis com prefixo `EXPO_PUBLIC_` são incorporadas
+ao código do aplicativo e não devem conter segredos.
+
+Para configurar uma nova instância do banco de dados,
+utilize as migrations existentes em `supabase/migrations/`,
+seguindo sua ordem numérica.
+
+### Iniciar o ambiente de desenvolvimento
+
+```bash
+pnpm exec expo start --dev-client
+```
+
+É necessário possuir um APK de desenvolvimento compatível
+instalado no dispositivo Android.
+
+### Gerar APK de desenvolvimento
+
+```bash
+pnpm dlx eas-cli build --platform android --profile development
+```
+
+### Gerar APK de produção
+
+```bash
+pnpm dlx eas-cli build --platform android --profile production
+```
+
+O ambiente de produção do EAS deve possuir as variáveis
+do Supabase devidamente configuradas.
+
+## Qualidade de código
+
+```bash
+pnpm format
+pnpm lint
+pnpm typecheck
+pnpm format:check
+pnpm exec expo install --check
+pnpm dlx expo-doctor
+```
+
+### Exportação do bundle Android
+
+```bash
+pnpm exec expo export --platform android
+```
+
+### Auditoria de dependências
+
+```bash
+pnpm audit --prod
+```
+
+## Testes e validação
+
+A versão passou por testes automatizados de segurança,
+testes de integração com a API e validações funcionais
+em dispositivo Android físico.
+
+### Testes realizados ao longo do desenvolvimento
+
+| Categoria                             | Resultado |
+| ------------------------------------- | --------- |
+| Autenticação e privacidade no Android | 14/14     |
+| Pensamentos protegidos no Android     | 16/16     |
+| Projetos e transferências no Android  | 18/18     |
+
+### Validação final da Fase 05
+
+| Categoria                        | Resultado |
+| -------------------------------- | --------- |
+| Testes SQL de segurança          | 19/19     |
+| Testes SQL de limitação de PIN   | 5/5       |
+| Testes SQL de recuperação de PIN | 9/9       |
+| Auditoria SQL de permissões      | 5/5       |
+| Testes de segurança pela API     | 9/9       |
+| Testes integrados Android        | 4/4       |
+| Total da validação final         | 51/51     |
+
+### Verificações complementares
+
+| Verificação                     | Resultado |
+| ------------------------------- | --------- |
+| ESLint                          | Aprovado  |
+| TypeScript                      | Aprovado  |
+| Prettier                        | Aprovado  |
+| Expo Doctor                     | 20/20     |
+| Compatibilidade de dependências | Aprovada  |
+| Exportação do bundle Android    | Aprovada  |
+
+### Testes de concorrência
+
+Os testes de segurança da API foram realizados utilizando
+duas contas independentes e requisições simultâneas.
+
+Resultados:
+
+- 40 requisições de teste.
+- 5 tentativas incorretas de PIN registradas.
+- 35 requisições bloqueadas.
+- Bloqueio global confirmado.
+- Isolamento entre usuários confirmado.
+
+### Risco residual de dependências
+
+A auditoria realizada em 18/12/2026 identificou cinco alertas
+moderados em dependências indiretas:
+
+- minimatch 10.2.6: dois alertas.
+- css-what 6.2.2: três alertas.
+
+Não foram identificados alertas críticos, altos ou baixos
+nessa execução da auditoria.
+
+A análise do código não identificou utilização direta
+das funcionalidades afetadas.
+
+Foi mantida a compatibilidade com as versões recomendadas
+pelo Expo, considerando que a atualização disponível do
+React Native SVG não elimina a cadeia vulnerável.
+
+Os alertas permanecem registrados como risco residual
+e não são considerados vulnerabilidades corrigidas.
+
+## Estado do desenvolvimento
+
+| Fase | Entrega                      | Estado    |
+| ---- | ---------------------------- | --------- |
+| 00   | Ambiente e repositório       | Concluída |
+| 01   | Autenticação e segurança     | Concluída |
+| 02   | Design system e navegação    | Concluída |
+| 03   | Pensamentos protegidos       | Concluída |
+| 04   | Projetos e transferências    | Concluída |
+| 05   | Testes finais e documentação | Concluída |
+| 06   | APK definitivo e publicação  | Pendente  |
+
+O escopo funcional da versão 1.0.0 está implementado
+e validado.
+
+A conclusão oficial depende da geração, instalação e
+validação do APK de produção em dispositivo Android físico,
+além da publicação da release no GitHub.
+
+## Documentação
+
+A documentação oficial do projeto está disponível
+no diretório `docs/`.
+
+- [Visão geral do projeto](docs/00_PROJECT_OVERVIEW.md)
+- [Design system](docs/01_DESIGN_SYSTEM.md)
+- [Arquitetura e segurança](docs/02_ARCHITECTURE.md)
+- [Estado de desenvolvimento](docs/03_DEV_STATE.md)
+
+## Desenvolvedor
+
+**Raiel Godinho**
+
+Projeto desenvolvido como parte do portfólio pessoal,
+com foco na aplicação prática de desenvolvimento mobile,
+arquitetura de software, banco de dados, autenticação,
+privacidade e segurança.
+
+GitHub: [raiellgod](https://github.com/raiellgod)
+
+## Licença
+
+O código-fonte original do Overthink é disponibilizado
+para consulta, sem licença concedida para redistribuição
+ou utilização por terceiros neste momento.
+
+O template inicial do Expo é distribuído sob a licença MIT.
+Sua licença original está preservada em
+[licenses/EXPO_TEMPLATE_LICENSE](licenses/EXPO_TEMPLATE_LICENSE).
+
+As dependências utilizadas possuem suas próprias licenças.
+
+---
+
+**Overthink — Um espaço reservado para pensar, registrar e organizar.**
