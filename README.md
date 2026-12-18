@@ -9,13 +9,30 @@ ideias sem expor seus conteúdos na interface do aplicativo.
 
 ## Informações do projeto
 
-| Informação    | Detalhe                                           |
-| ------------- | ------------------------------------------------- |
-| Versão        | 1.0.0                                             |
-| Plataforma    | Android                                           |
-| Idioma        | Português brasileiro                              |
-| Desenvolvedor | Raiel Godinho                                     |
-| Estado        | Implementação validada, aguardando APK definitivo |
+| Informação    | Detalhe                                 |
+| ------------- | --------------------------------------- |
+| Versão        | 1.0.0                                   |
+| Plataforma    | Android                                 |
+| Idioma        | Português brasileiro                    |
+| Desenvolvedor | Raiel Godinho                           |
+| Estado        | APK de produção validado — versão 1.0.0 |
+
+## Download
+
+A distribuição oficial do Overthink 1.0.0 é realizada
+por meio do GitHub Releases.
+
+- [Overthink 1.0.0 — GitHub Release](https://github.com/raiellgod/Overthink/releases/tag/v1.0.0)
+
+### Instalação
+
+1. Acesse a página da release.
+2. Baixe o arquivo APK disponível.
+3. Autorize a instalação, se solicitado pelo Android.
+4. Abra o Overthink e realize seu cadastro.
+
+O aplicativo necessita de conexão com a internet
+para acessar os serviços do Supabase.
 
 ## Funcionalidades
 
@@ -325,6 +342,12 @@ Resultados:
 - Bloqueio global confirmado.
 - Isolamento entre usuários confirmado.
 
+### Validação do APK de produção
+
+- Instalação em dispositivo Android físico: aprovada.
+- Funcionamento independente do Metro: aprovado.
+- Testes finais de produção: 9/9 aprovados.
+
 ### Risco residual de dependências
 
 A auditoria realizada em 18/12/2026 identificou cinco alertas
@@ -356,14 +379,12 @@ e não são considerados vulnerabilidades corrigidas.
 | 03   | Pensamentos protegidos       | Concluída |
 | 04   | Projetos e transferências    | Concluída |
 | 05   | Testes finais e documentação | Concluída |
-| 06   | APK definitivo e publicação  | Pendente  |
+| 06   | APK definitivo e publicação  | Validada  |
 
 O escopo funcional da versão 1.0.0 está implementado
 e validado.
 
-A conclusão oficial depende da geração, instalação e
-validação do APK de produção em dispositivo Android físico,
-além da publicação da release no GitHub.
+O APK de produção foi instalado e validado em dispositivo Android físico, sem dependência do Metro Bundler.
 
 ## Documentação
 

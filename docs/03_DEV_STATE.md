@@ -4,12 +4,12 @@
 
 ## Estado geral
 
-- Versão em desenvolvimento: 1.0.0.
+- Versão validada: 1.0.0.
 - Plataforma: Android.
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Próxima fase: 06.
+- Estado: versão 1.0.0 validada para lançamento.
 
 ## Cronograma de desenvolvimento
 
@@ -21,7 +21,7 @@
 | 03   | Pensamentos protegidos                        | Concluída |
 | 04   | Pastas, projetos, ideias e transferência      | Concluída |
 | 05   | Testes funcionais, privacidade e documentação | Concluída |
-| 06   | APK final e release 1.0.0                     | Pendente  |
+| 06   | APK final e release 1.0.0                     | Validada  |
 
 ## Diretrizes de desenvolvimento
 
@@ -418,6 +418,58 @@ A análise não constitui garantia de ausência de vulnerabilidades.
 - APK definitivo ainda pendente de geração e validação.
 
 Próxima fase: 06 — APK final e release 1.0.0.
+
+## Fase 06 — APK final e release 1.0.0
+
+Estado: APK de produção validado.
+
+Data: 18/12/2026.
+
+### Build de produção
+
+- Versão: 1.0.0.
+- Android versionCode: 1.
+- Package: com.raielgodinho.overthink.
+- Perfil EAS: production.
+- Formato de distribuição: APK.
+- Variáveis de produção configuradas.
+- APK instalado em dispositivo Android físico.
+- Funcionamento independente do Metro Bundler confirmado.
+
+### Validação do APK definitivo
+
+- Inicialização independente: aprovada.
+- Cadastro de nova conta: aprovado.
+- Confirmação de e-mail por OTP: aprovada.
+- Configuração do PIN padrão: aprovada.
+- Criação e leitura de pensamentos: aprovadas.
+- Criação de pastas, projetos e ideias: aprovada.
+- Transferência de conteúdo: aprovada.
+- Bloqueio automático e proteção de tela: aprovados.
+- Logout e novo login: aprovados.
+
+Total: 9/9 testes finais de produção aprovados.
+
+### Preparação do banco de produção
+
+- Contas anteriores excluídas.
+- Conteúdos anteriores excluídos.
+- Configurações anteriores de PIN excluídas.
+- Histórico anterior de tentativas excluído.
+- Oito tabelas verificadas sem registros após a limpeza.
+- Estrutura do banco preservada.
+- Nenhuma migration removida.
+
+### Publicação
+
+- Versão preparada: v1.0.0.
+- Distribuição pelo GitHub Releases.
+- APK de produção validado.
+- Documentação atualizada.
+- Escopo funcional da versão 1.0.0 encerrado.
+
+A publicação do artefato no GitHub Releases constitui
+a última etapa da entrega.
 
 ## Critérios de conclusão da versão 1.0.0
 
