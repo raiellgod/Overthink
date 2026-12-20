@@ -486,3 +486,23 @@ a última etapa da entrega.
 
 Utilizar somente dados fictícios até a aprovação
 dos testes finais da versão 1.0.0.
+
+## Overthink 1.1.0
+
+Data de início: 19/12/2026.
+
+### Fase 1.1.00 — Planejamento
+
+Estado: Planejamento aprovado, preparação em andamento.
+
+Documentação oficial: docs/04_VERSION_1_1.md.
+
+Branch de desenvolvimento: release/1.1.
+
+Objetivo: melhorar a usabilidade, preservar rascunhos,
+simplificar a organização e permitir recuperação de PIN individual.
+
+Próxima fase: 1.1.01 — Correção da inatividade e digitação.
+
+Nenhuma alteração funcional ou migration de produção
+foi realizada nesta fase.
