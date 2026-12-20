@@ -14,6 +14,8 @@ Este documento prevalece sobre as regras da 1.0 exclusivamente para a versão 1.
 - Recuperação de PIN individual mediante PIN universal atual, sem confirmação por e-mail adicional.
 - Sessões independentes de Pensamentos e Projetos. Ao trocar de aba, encerrar a autorização da aba anterior; ao retornar, solicitar o PIN universal novamente.
 
+- Assinatura visual escondida em homenagem à Pombagira Menina, sem interferência na funcionalidade do aplicativo.
+
 Universais e individuais são PINs de seis dígitos. O PIN universal é obrigatório; o individual é opcional. A recuperação do PIN individual é uma ação explícita, não um atalho silencioso na leitura normal.
 
 ## 2. Atividade, bloqueio e rascunhos
@@ -50,6 +52,14 @@ Pensamentos e Projetos terão o mesmo padrão de navegação e CRUD, mas serão 
 - Ao excluir uma pasta, oferecer manter os registros como avulsos (opção padrão) ou excluir o conteúdo mediante confirmação explícita e autorização individual quando aplicável.
 - Reutilizar componentes e serviços comuns, sem duplicar telas desnecessariamente.
 - Acessibilidade: rótulos, contraste, escala de fonte, navegação por teclado e leitores de tela; jamais anunciar conteúdo bloqueado.
+
+### Assinatura visual — homenagem à Pombagira Menina
+
+Incluir um símbolo autoral discreto combinando uma rosa e um tridente, como homenagem pessoal do criador, sem apresentá-lo como ponto riscado tradicional ou símbolo exclusivo de uma entidade.
+
+Proposta de aplicação: pequena marca d’água no rodapé da tela de configurações (ou área Sobre, caso exista), em violeta profundo ou vinho escurecido, harmonizada com a identidade visual do Overthink. A posição, a cor e o desenho serão validados visualmente antes da implementação. Não utilizar texto religioso, animações, ações secretas, identificadores de usuários ou dados privados. Não comprometer a leitura, a acessibilidade, a proteção de tela ou o fluxo de autenticação. A marca deve ser apenas decorativa, sem foco ou anúncio por leitor de tela.
+
+Implementar na fase 1.1.04, usando um recurso visual original e sem novas dependências se possível. Não alterar o ícone principal do aplicativo.
 
 ### Privacidade da listagem
 
@@ -94,17 +104,17 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 
 ## 6. Roadmap e critérios de conclusão
 
-| Fase   | Entrega                                   | Estimativa | Estado                |
-| ------ | ----------------------------------------- | ---------- | --------------------- |
-| 1.1.00 | Documentação e preparação                 | 30 min     | Planejamento aprovado |
-| 1.1.01 | Temporizador e atividade de digitação     | 1 h        | Pendente              |
-| 1.1.02 | Rascunhos protegidos e retomada           | 1h30–2h30  | Pendente              |
-| 1.1.03 | Banco, migração e compatibilidade         | 2 h        | Pendente              |
-| 1.1.04 | Interface unificada e pastas simples      | 2–3 h      | Pendente              |
-| 1.1.05 | Sessões e recuperação individual          | 1h30–2h30  | Pendente              |
-| 1.1.06 | Busca, favoritos, ordenação e organização | 1–2 h      | Pendente              |
-| 1.1.07 | Testes de regressão e segurança           | 1h30–2h    | Pendente              |
-| 1.1.08 | Documentação, APK e release               | 1 h        | Pendente              |
+| Fase   | Entrega                                                 | Estimativa | Estado                |
+| ------ | ------------------------------------------------------- | ---------- | --------------------- |
+| 1.1.00 | Documentação e preparação                               | 30 min     | Planejamento aprovado |
+| 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Pendente              |
+| 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Pendente              |
+| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Pendente              |
+| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Pendente              |
+| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente              |
+| 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente              |
+| 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente              |
+| 1.1.08 | Documentação, APK e release                             | 1 h        | Pendente              |
 
 Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de builds e eventuais ajustes de migração. Reestimar ao concluir a fase 1.1.03.
 
@@ -116,6 +126,7 @@ Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de bui
 - Restaurar rascunho salvo de criação e edição após bloqueio, encerramento/reabertura do app e falha de rede; não expor conteúdo antes do PIN.
 - Confirmar isolamento de rascunhos, pastas, entradas e sessões entre duas contas.
 - Criar texto avulso e em pasta nas duas áreas; editar, mover, copiar, pesquisar e excluir conforme as regras.
+- Validar assinatura visual discreta, sem competição com os controles, sem interação oculta e sem impacto no desempenho ou na acessibilidade.
 - Conferir máscara fixa da pasta, prévia limitada a 20 caracteres, opção de ocultar e ausência de vazamento por busca, acessibilidade ou aplicativos recentes.
 - Confirmar que a troca de aba exige PIN e a navegação dentro da aba não exige repetição desnecessária.
 - Validar PIN individual incorreto, recuperação explícita com PIN universal correto/incorreto, substituição e invalidação do antigo, remoção da proteção e exclusão confirmada.
