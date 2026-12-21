@@ -24,6 +24,8 @@ import {
   View,
 } from 'react-native';
 
+import { useVaultActivity } from '@/contexts/vault-activity';
+
 import { AuthButton, AuthScreen } from '@/components/auth/auth-ui';
 
 import { ProjectForm, type FormType, type FormValues } from '@/components/projects/project-form';
@@ -172,6 +174,7 @@ export default function ProjectsPage() {
 }
 
 function ProjectsContent() {
+  const registerActivity = useVaultActivity();
   const [screen, setRawScreen] = useState<Screen>({
     kind: 'locked',
   });
@@ -617,7 +620,7 @@ function ProjectsContent() {
     };
 
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader title={item.name} onBack={() => openList(location)} />
 
         <Text style={styles.date}>Criado em {formatDate(item.created_at)}</Text>
@@ -677,7 +680,7 @@ function ProjectsContent() {
     const { item, location } = screen;
 
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader title="Ideia" onBack={() => openList(location)} />
 
         <Text style={styles.date}>{formatDate(item.created_at)}</Text>
@@ -706,7 +709,7 @@ function ProjectsContent() {
 
   if (screen.kind === 'folders') {
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader title="Pastas" onBack={lock} onAdd={createFolder} addLabel="Criar pasta" />
 
         {screen.items.length === 0 && (
@@ -740,7 +743,7 @@ function ProjectsContent() {
     const { location, items } = screen;
 
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader
           title="Projetos"
           onBack={() => openList(foldersLocation)}
@@ -773,7 +776,7 @@ function ProjectsContent() {
   const { location, items } = screen;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
       <PageHeader
         title="Ideias"
         onBack={() =>

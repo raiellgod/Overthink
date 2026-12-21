@@ -1,8 +1,10 @@
 import { useState } from 'react';
 
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AuthButton, AuthInput, AuthScreen } from '@/components/auth/auth-ui';
+
+import { ActivityTextInput } from '@/components/ui/activity-text-input';
 
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
@@ -56,7 +58,7 @@ export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: 
         <View style={styles.field}>
           <Text style={styles.label}>Descrição</Text>
 
-          <TextInput
+          <ActivityTextInput
             accessibilityLabel="Descrição do projeto"
             style={styles.input}
             value={description}
@@ -78,7 +80,7 @@ export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: 
         <View style={styles.field}>
           <Text style={styles.label}>Ideia</Text>
 
-          <TextInput
+          <ActivityTextInput
             accessibilityLabel="Conteúdo da ideia"
             style={[styles.input, styles.ideaInput]}
             value={content}

@@ -13,6 +13,8 @@ import {
   View,
 } from 'react-native';
 
+import { useVaultActivity } from '@/contexts/vault-activity';
+
 import { AuthButton, AuthScreen } from '@/components/auth/auth-ui';
 
 import { ChangeThoughtPinForm, ThoughtForm } from '@/components/thoughts/thought-form';
@@ -115,6 +117,7 @@ async function executeOperation(operation: Operation, pin: string): Promise<Thou
 }
 
 function ThoughtsContent() {
+  const registerActivity = useVaultActivity();
   const [screen, setScreen] = useState<Screen>({
     kind: 'list',
   });
@@ -482,6 +485,7 @@ function ThoughtsContent() {
         />
       ) : (
         <SectionList
+          onScrollBeginDrag={registerActivity}
           sections={groupThoughts(items)}
           keyExtractor={(item) => item.id}
           stickySectionHeadersEnabled={false}

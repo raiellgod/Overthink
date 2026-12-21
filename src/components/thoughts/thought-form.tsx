@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
+
+import { ActivityTextInput } from '@/components/ui/activity-text-input';
 
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
@@ -104,7 +106,7 @@ export function ThoughtForm({
         {mode === 'create' ? 'Novo pensamento' : 'Editar pensamento'}
       </Text>
 
-      <TextInput
+      <ActivityTextInput
         accessibilityLabel="Conteúdo do pensamento"
         placeholder="Escreva seus pensamentos..."
         placeholderTextColor={colors.muted}
