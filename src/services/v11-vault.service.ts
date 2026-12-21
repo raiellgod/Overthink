@@ -13,12 +13,16 @@ export type VaultEntry = {
   id: string;
   folder_id: string | null;
   preview: string | null;
+  favorite: boolean;
+  created_at: string;
   preview_hidden: boolean;
   individual: boolean;
   updated_at: string;
 };
 
-export type OpenEntry = Omit<VaultEntry, 'preview'> & { content: string };
+export type OpenEntry = Omit<VaultEntry, 'preview' | 'favorite' | 'created_at'> & {
+  content: string;
+};
 export type VaultListing = { folders: VaultFolder[]; entries: VaultEntry[] };
 export type EntryPinChange =
   { action: 'set_pin'; newPin: string } | { action: 'remove_pin' | 'delete' };
@@ -55,6 +59,7 @@ const messages: Record<string, string> = {
   INVALID_NAME: 'Informe um nome de até 255 caracteres.',
   EMPTY_CONTENT: 'Informe um texto.',
   NOT_FOUND: 'Registro indisponível.',
+  FAVORITE_CONFLICT: 'O favorito mudou em outra sessão. Confira a lista atualizada.',
   NO_INDIVIDUAL_PIN: 'Este texto não possui mais PIN individual.',
 };
 
@@ -118,32 +123,46 @@ function folder(value: unknown): VaultFolder {
     throw new VaultError('RESPONSE');
   return { id: r.id, name: r.name, updated_at: r.updated_at };
 }
-function entry(value: unknown): VaultEntry {
-  const r = record(value);
+function entryBase(r: Record<string, unknown>) {
   if (
     !isString(r.id) ||
     !isString(r.updated_at) ||
     !(r.folder_id === null || isString(r.folder_id)) ||
-    !(r.preview === null || isString(r.preview)) ||
     typeof r.preview_hidden !== 'boolean' ||
     typeof r.individual !== 'boolean'
-  ) {
+  )
     throw new VaultError('RESPONSE');
-  }
   return {
     id: r.id,
     folder_id: r.folder_id,
     updated_at: r.updated_at,
-    preview: r.preview_hidden ? null : r.preview,
     preview_hidden: r.preview_hidden,
     individual: r.individual,
   };
 }
+function entry(value: unknown): VaultEntry {
+  const r = record(value);
+  const base = entryBase(r);
+  if (
+    !(r.preview === null || isString(r.preview)) ||
+    !Number.isFinite(Date.parse(base.updated_at)) ||
+    typeof r.favorite !== 'boolean' ||
+    !isString(r.created_at) ||
+    !Number.isFinite(Date.parse(r.created_at))
+  )
+    throw new VaultError('RESPONSE');
+  return {
+    ...base,
+    preview: base.preview_hidden ? null : r.preview,
+    favorite: r.favorite,
+    created_at: r.created_at,
+  };
+}
 function openEntry(value: unknown): OpenEntry {
   const r = record(value);
-  const { id, folder_id, updated_at, preview_hidden, individual } = entry({ ...r, preview: null });
+  const base = entryBase(r);
   if (!isString(r.content)) throw new VaultError('RESPONSE');
-  return { id, folder_id, updated_at, preview_hidden, individual, content: r.content };
+  return { ...base, content: r.content };
 }
 
 export class VaultSession {
@@ -199,6 +218,22 @@ export class VaultSession {
 
   async showFolder(id: string) {
     return folder(await this.request('show_folder', { p_id: id }));
+  }
+
+  setFavorite(item: Pick<VaultEntry, 'id' | 'favorite'>, favorite: boolean): Promise<void> {
+    return enqueue(async () => {
+      if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+      const result = await call('v11_set_favorite', {
+        p_area: this.area,
+        p_token: this.token,
+        p_id: item.id,
+        p_expected_favorite: item.favorite,
+        p_favorite: favorite,
+      });
+      if (result.code !== 'FAVORITE_SET' || result.favorite !== favorite)
+        throw new VaultError('RESPONSE');
+      if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+    });
   }
 
   manageEntryPin(
@@ -266,7 +301,11 @@ export class VaultSession {
     this.token = '';
     // Closing is best effort; local access is already invalidated synchronously.
     void enqueue(() =>
-      call('v11_vault', { p_area: this.area, p_token: token, p_action: 'close' }),
+      call('v11_vault', {
+        p_area: this.area,
+        p_token: token,
+        p_action: 'close',
+      }),
     ).catch(() => undefined);
   }
 }

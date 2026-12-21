@@ -112,7 +112,7 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Concluída no DEV         |
 | 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Concluída                |
 | 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Concluída                |
-| 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
+| 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Em andamento             |
 | 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente                 |
 | 1.1.08 | Documentação, APK e release                             | 1 h        | Pendente                 |
 
@@ -238,3 +238,17 @@ Fase 1.1.05C: revisão do ciclo de autorização preparada. A configuração zer
 - Produção preservada.
 - Fase 1.1.05 concluída funcionalmente.
 - Próxima etapa: 1.1.06.
+
+### Encerramento da fase 1.1.06A
+
+- SQL: 19/19 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 31/31 aprovados.
+- Favoritos persistentes validados.
+- Ordenação por criação e modificação validada.
+- Isolamento das listagens por pasta validado.
+- Proteção por PIN individual preservada.
+- Migration 0011 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.06B — busca protegida.

@@ -1,5 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
-import { ArrowLeft, FileText, Folder, FolderPlus, LockKeyhole, Plus } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  FileText,
+  Folder,
+  FolderPlus,
+  LockKeyhole,
+  Plus,
+  Star,
+  ArrowDownUp,
+} from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppState,
@@ -17,6 +26,11 @@ import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/aut
 import { RecordDraftGate } from '@/components/drafts/record-draft-gate';
 import { ActivityTextInput } from '@/components/ui/activity-text-input';
 import { PinPrompt } from '@/components/ui/protected-ui';
+import {
+  visibleVaultEntries,
+  vaultSortOptions,
+  type VaultSort,
+} from '@/components/vault/v11-entry-order';
 import { V11PinManagement } from '@/components/vault/v11-pin-management';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
@@ -49,7 +63,11 @@ type Screen =
   | { kind: 'move'; item: OpenEntry };
 
 const empty: VaultListing = { folders: [], entries: [] };
-const emptyValues: RecordDraftValues = { name: '', description: '', content: '' };
+const emptyValues: RecordDraftValues = {
+  name: '',
+  description: '',
+  content: '',
+};
 
 function errorMessage(error: unknown) {
   return error instanceof VaultError ? error.message : 'Não foi possível concluir a operação.';
@@ -244,6 +262,9 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
   const [screen, setScreen] = useState<Screen>({ kind: 'locked' });
   const [listing, setListing] = useState<VaultListing>(empty);
   const [selected, setSelected] = useState<string | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [sort, setSort] = useState<VaultSort>('updated_desc');
+  const [showSort, setShowSort] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -263,6 +284,9 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
       setScreen({ kind: 'locked' });
       setListing(empty);
       setSelected(null);
+      setFavoritesOnly(false);
+      setSort('updated_desc');
+      setShowSort(false);
       setError(message);
       setNotice('');
       setBusy(false);
@@ -430,7 +454,11 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     // Never carry the opened content into the protection screen.
     setScreen({
       kind: 'manage-pin',
-      item: { id: item.id, updated_at: item.updated_at, individual: item.individual },
+      item: {
+        id: item.id,
+        updated_at: item.updated_at,
+        individual: item.individual,
+      },
     });
     void run(
       async (s) => {
@@ -740,7 +768,26 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     );
   } else {
     const selectedFolder = listing.folders.find((f) => f.id === selected);
-    const rows = listing.entries.filter((entry) => entry.folder_id === selected);
+    const rows = visibleVaultEntries(listing.entries, selected, favoritesOnly, sort);
+    function toggleFavorite(item: VaultEntry) {
+      void run(
+        async (session) => {
+          let message = '';
+          try {
+            await session.setFavorite(item, !item.favorite);
+          } catch (e) {
+            if (!(e instanceof VaultError) || !['FAVORITE_CONFLICT', 'NOT_FOUND'].includes(e.code))
+              throw e;
+            message = e.message;
+          }
+          return { data: await session.list(), message };
+        },
+        ({ data, message }) => {
+          setListing(data);
+          setError(message);
+        },
+      );
+    }
     function open(item: VaultEntry) {
       if (item.individual) setScreen({ kind: 'pin', item });
       else
@@ -856,30 +903,105 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
                 <Plus color={colors.background} />
               </Pressable>
             </View>
+            <View style={styles.row}>
+              <Pressable
+                style={[styles.filterButton, favoritesOnly && styles.filterSelected]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: favoritesOnly }}
+                disabled={busy}
+                onPress={() => setFavoritesOnly((value) => !value)}
+              >
+                <Star
+                  size={16}
+                  color={colors.accent}
+                  fill={favoritesOnly ? colors.accent : 'none'}
+                />
+                <Text style={styles.label}>Favoritos</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.filterButton, styles.flex]}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  'Ordenar textos: ' +
+                  vaultSortOptions.find((option) => option.value === sort)?.label
+                }
+                accessibilityState={{ expanded: showSort }}
+                disabled={busy}
+                onPress={() => setShowSort((value) => !value)}
+              >
+                <ArrowDownUp size={16} color={colors.accent} />
+                <Text style={[styles.muted, styles.flex]}>
+                  {vaultSortOptions.find((option) => option.value === sort)?.label}
+                </Text>
+              </Pressable>
+            </View>
+            {showSort && (
+              <View style={styles.grid}>
+                {vaultSortOptions.map((option) => (
+                  <Pressable
+                    key={option.value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: sort === option.value }}
+                    style={[styles.filterButton, sort === option.value && styles.filterSelected]}
+                    disabled={busy}
+                    onPress={() => {
+                      setSort(option.value);
+                      setShowSort(false);
+                    }}
+                  >
+                    <Text style={styles.label}>{option.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
             {rows.length === 0 && (
-              <Text style={styles.muted}>Nenhum texto aqui. Use o botão + para começar.</Text>
+              <Text style={styles.muted}>
+                {favoritesOnly
+                  ? 'Nenhum favorito nesta listagem.'
+                  : 'Nenhum texto aqui. Use o botão + para começar.'}
+              </Text>
             )}
           </View>
         }
         renderItem={({ item }) => (
-          <Pressable
-            style={styles.entry}
-            accessibilityRole="button"
-            disabled={busy}
-            onPress={() => open(item)}
-          >
-            <FileText color={colors.accent} size={22} />
-            <View style={styles.flex}>
-              <Text numberOfLines={2} style={styles.label}>
-                {item.preview ?? 'Prévia oculta'}
-              </Text>
-              <Text style={styles.muted}>
-                {new Date(item.updated_at).toLocaleDateString('pt-BR')} ·{' '}
-                {listing.folders.find((f) => f.id === item.folder_id)?.name ?? 'Avulso'}
-              </Text>
-            </View>
-            {item.individual && <LockKeyhole color={colors.muted} size={18} />}
-          </Pressable>
+          <View style={styles.entry}>
+            <Pressable
+              style={styles.entryBody}
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={() => open(item)}
+            >
+              <FileText color={colors.accent} size={22} />
+              <View style={styles.flex}>
+                <Text numberOfLines={2} style={styles.label}>
+                  {item.preview ?? 'Prévia oculta'}
+                </Text>
+                <Text style={styles.muted}>
+                  {new Date(
+                    sort.startsWith('created') ? item.created_at : item.updated_at,
+                  ).toLocaleDateString('pt-BR')}{' '}
+                  · {listing.folders.find((f) => f.id === item.folder_id)?.name ?? 'Avulso'}
+                </Text>
+              </View>
+              {item.individual && <LockKeyhole color={colors.muted} size={18} />}
+            </Pressable>
+            <Pressable
+              style={styles.iconButton}
+              accessibilityRole="button"
+              accessibilityLabel={
+                item.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
+              }
+              accessibilityState={{ selected: item.favorite }}
+              disabled={busy}
+              onPress={() => toggleFavorite(item)}
+            >
+              <Star
+                color={item.favorite ? colors.accent : colors.muted}
+                fill={item.favorite ? colors.accent : 'none'}
+                size={22}
+              />
+            </Pressable>
+          </View>
         )}
       />
     );
@@ -898,7 +1020,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   pad: { paddingHorizontal: theme.spacing.lg },
-  list: { padding: theme.spacing.lg, paddingBottom: theme.spacing.xxl, gap: theme.spacing.sm },
+  list: {
+    padding: theme.spacing.lg,
+    paddingBottom: theme.spacing.xxl,
+    gap: theme.spacing.sm,
+  },
   section: { gap: theme.spacing.md, marginBottom: theme.spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
@@ -911,9 +1037,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: theme.radius.lg,
   },
-  heading: { color: colors.text, fontFamily: theme.fonts.bold, fontSize: theme.typography.title },
-  label: { color: colors.text, fontFamily: theme.fonts.semibold, fontSize: theme.typography.label },
-  muted: { color: colors.muted, fontFamily: theme.fonts.regular, fontSize: 13, lineHeight: 20 },
+  heading: {
+    color: colors.text,
+    fontFamily: theme.fonts.bold,
+    fontSize: theme.typography.title,
+  },
+  label: {
+    color: colors.text,
+    fontFamily: theme.fonts.semibold,
+    fontSize: theme.typography.label,
+  },
+  muted: {
+    color: colors.muted,
+    fontFamily: theme.fonts.regular,
+    fontSize: 13,
+    lineHeight: 20,
+  },
   entry: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -923,6 +1062,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     minHeight: 76,
   },
+  entryBody: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    minHeight: theme.touchTarget,
+  },
+  filterButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    minHeight: theme.touchTarget,
+    paddingHorizontal: theme.spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: colors.surface,
+  },
+  filterSelected: { borderColor: colors.accent },
   iconButton: {
     width: theme.touchTarget,
     height: theme.touchTarget,

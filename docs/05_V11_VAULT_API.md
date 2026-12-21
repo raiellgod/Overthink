@@ -145,3 +145,24 @@ Testes simulados: `node --test scripts/test-v11-vault-client.cjs` (23/23). Valid
 - Produção preservada.
 - Fase 1.1.05 concluída funcionalmente.
 - Próxima etapa: 1.1.06.
+
+### Favoritos (migration 0011, fase 1.1.06A)
+
+- `v11_set_favorite(p_area, p_token, p_id, p_expected_favorite, p_favorite)`: exige autorização vigente da aba vinculada à conta, sessão Supabase, área e revisão do PIN universal. Retorna apenas `ok`, `code=FAVORITE_SET` e `favorite`.
+- O estado esperado impede escrita com base em um favorito divergente (`FAVORITE_CONFLICT`); o cliente atualiza a lista sem repetir a operação. Não altera `created_at`, `updated_at`, conteúdo, PIN ou pasta, nem prolonga a sessão. O conteúdo individual continua exigindo sua autorização.
+- O contrato existente de `list` fornece `favorite`, `created_at` e `updated_at`. O cliente filtra primeiro pela pasta atual e aplica favoritos/ordenação exclusivamente aos metadados autorizados, sem chamadas de leitura de conteúdo.
+- Aplicar e testar somente no DEV ativo; não executar em produção nesta etapa.
+
+### Encerramento da fase 1.1.06A
+
+- SQL: 19/19 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 31/31 aprovados.
+- Favoritos persistentes validados.
+- Ordenação por criação e modificação validada.
+- Isolamento das listagens por pasta validado.
+- Proteção por PIN individual preservada.
+- Migration 0011 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.06B — busca protegida.

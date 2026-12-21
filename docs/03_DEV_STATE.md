@@ -741,3 +741,17 @@ Próxima etapa após aprovação: 1.1.06 — busca, favoritos, ordenação e org
 - Produção preservada.
 - Fase 1.1.05 concluída funcionalmente.
 - Próxima etapa: 1.1.06.
+
+### Encerramento da fase 1.1.06A
+
+- SQL: 19/19 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 31/31 aprovados.
+- Favoritos persistentes validados.
+- Ordenação por criação e modificação validada.
+- Isolamento das listagens por pasta validado.
+- Proteção por PIN individual preservada.
+- Migration 0011 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.06B — busca protegida.

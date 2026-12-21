@@ -5,7 +5,10 @@ const ts = require('typescript');
 
 const source = readFileSync('src/services/v11-vault.service.ts', 'utf8');
 const js = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  compilerOptions: {
+    module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ES2022,
+  },
 }).outputText;
 
 function load(rpc, clock = performance) {
@@ -38,7 +41,9 @@ test('unlock and list use area and token; hidden preview discarded', async () =>
           entries: [
             {
               id: '1',
-              updated_at: 'date',
+              updated_at: '2026-12-21T10:00:00Z',
+              created_at: '2026-12-20T10:00:00Z',
+              favorite: true,
               folder_id: null,
               preview: 'sensitive',
               preview_hidden: true,
@@ -48,8 +53,15 @@ test('unlock and list use area and token; hidden preview discarded', async () =>
         });
   });
   const session = await unlock(api);
-  assert.equal((await session.list()).entries[0].preview, null);
-  assert.deepEqual(calls[1][1], { p_area: 'thoughts', p_token: token, p_action: 'list' });
+  const item = (await session.list()).entries[0];
+  assert.equal(item.preview, null);
+  assert.equal(item.favorite, true);
+  assert.equal(item.created_at, '2026-12-20T10:00:00Z');
+  assert.deepEqual(calls[1][1], {
+    p_area: 'thoughts',
+    p_token: token,
+    p_action: 'list',
+  });
 });
 
 test('closed session refuses further requests and sends close', async () => {
@@ -119,7 +131,10 @@ test('manage pin sends current universal PIN, new PIN, area, version and token o
   });
   const session = await unlock(api);
   assert.equal(
-    await session.manageEntryPin(item, '123456', { action: 'set_pin', newPin: '654321' }),
+    await session.manageEntryPin(item, '123456', {
+      action: 'set_pin',
+      newPin: '654321',
+    }),
     undefined,
   );
   assert.deepEqual(calls[1], [
@@ -192,7 +207,10 @@ test('unexpected success response is rejected', async () => {
     const api = load(async (name) => (name === 'v11_unlock' ? ok({ token }) : ok(data)));
     const session = await unlock(api);
     await assert.rejects(
-      session.manageEntryPin(item, '123456', { action: 'set_pin', newPin: '654321' }),
+      session.manageEntryPin(item, '123456', {
+        action: 'set_pin',
+        newPin: '654321',
+      }),
       { code: 'RESPONSE' },
     );
   }
@@ -224,7 +242,10 @@ test('late recovery response is not accepted after lock', async () => {
         : ok(),
   );
   const session = await unlock(api);
-  const result = session.manageEntryPin(item, '123456', { action: 'set_pin', newPin: '654321' });
+  const result = session.manageEntryPin(item, '123456', {
+    action: 'set_pin',
+    newPin: '654321',
+  });
   await new Promise(setImmediate);
   session.close();
   finish(ok({ code: 'PIN_SET', updated_at: 'version-2' }));
@@ -395,7 +416,9 @@ test('offline failure or unexpected activity response is not considered renewal'
     const api = load(async (name) => (name === 'v11_unlock' ? ok({ token }) : response), clock);
     const session = await unlock(api);
     clock.advance(13 * 60_000);
-    await assert.rejects(session.activity(), { code: response.error ? 'NETWORK' : 'RESPONSE' });
+    await assert.rejects(session.activity(), {
+      code: response.error ? 'NETWORK' : 'RESPONSE',
+    });
     clock.advance(60_000);
     assert.equal(session.valid(), false);
   }
@@ -408,4 +431,144 @@ test('expired unlock response never exposes a session', async () => {
     return ok({ token });
   }, clock);
   await assert.rejects(unlock(api), { code: 'VAULT_LOCKED' });
+});
+
+test('favorite sends explicit desired and expected flags without opening content', async () => {
+  const calls = [];
+  const api = load(async (name, args) => {
+    calls.push([name, args]);
+    return name === 'v11_unlock' ? ok({ token }) : ok({ code: 'FAVORITE_SET', favorite: true });
+  });
+  const session = await unlock(api);
+  await session.setFavorite({ id: 'id', favorite: false }, true);
+  assert.deepEqual(calls[1], [
+    'v11_set_favorite',
+    {
+      p_area: 'thoughts',
+      p_token: token,
+      p_id: 'id',
+      p_expected_favorite: false,
+      p_favorite: true,
+    },
+  ]);
+  assert.equal(calls.length, 2);
+});
+
+test('favorite conflict is propagated without retry', async () => {
+  let count = 0;
+  const api = load(async (name) => {
+    if (name === 'v11_unlock') return ok({ token });
+    count++;
+    return { data: { ok: false, code: 'FAVORITE_CONFLICT' }, error: null };
+  });
+  const session = await unlock(api);
+  await assert.rejects(session.setFavorite({ id: 'id', favorite: true }, false), {
+    code: 'FAVORITE_CONFLICT',
+  });
+  assert.equal(count, 1);
+});
+
+test('favorite rejects inconsistent acknowledgement', async () => {
+  const api = load(async (name) =>
+    name === 'v11_unlock' ? ok({ token }) : ok({ code: 'FAVORITE_SET', favorite: false }),
+  );
+  const session = await unlock(api);
+  await assert.rejects(session.setFavorite({ id: 'id', favorite: false }, true), {
+    code: 'RESPONSE',
+  });
+});
+
+test('closed session refuses favorite change', async () => {
+  const calls = [];
+  const api = load(async (name) => {
+    calls.push(name);
+    return ok({ token });
+  });
+  const session = await unlock(api);
+  session.close();
+  await assert.rejects(session.setFavorite({ id: 'id', favorite: false }, true), {
+    code: 'VAULT_LOCKED',
+  });
+  assert.equal(calls.includes('v11_set_favorite'), false);
+});
+
+test('late favorite response cannot restore a locked session', async () => {
+  let finish;
+  const api = load(async (name) =>
+    name === 'v11_unlock' || name === 'v11_vault'
+      ? ok({ token })
+      : new Promise((resolve) => {
+          finish = resolve;
+        }),
+  );
+  const session = await unlock(api);
+  const pending = session.setFavorite({ id: 'id', favorite: false }, true);
+  await new Promise(setImmediate);
+  session.close();
+  finish(ok({ code: 'FAVORITE_SET', favorite: true }));
+  await assert.rejects(pending, { code: 'VAULT_LOCKED' });
+});
+
+const orderModule = { exports: {} };
+new Function(
+  'module',
+  'exports',
+  ts.transpileModule(readFileSync('src/components/vault/v11-entry-order.ts', 'utf8'), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText,
+)(orderModule, orderModule.exports);
+const { visibleVaultEntries } = orderModule.exports;
+const date = (day) => '2026-12-' + day + 'T10:00:00.000000+00:00';
+const entries = [
+  {
+    id: 'a',
+    folder_id: null,
+    favorite: false,
+    created_at: date('01'),
+    updated_at: date('05'),
+  },
+  {
+    id: 'b',
+    folder_id: null,
+    favorite: true,
+    created_at: date('02'),
+    updated_at: date('03'),
+  },
+  {
+    id: 'c',
+    folder_id: 'folder',
+    favorite: true,
+    created_at: date('03'),
+    updated_at: date('06'),
+  },
+  {
+    id: 'd',
+    folder_id: 'other',
+    favorite: true,
+    created_at: date('04'),
+    updated_at: date('07'),
+  },
+];
+const ids = (rows) => rows.map((row) => row.id);
+test('all four orderings and original array preservation', () => {
+  assert.deepEqual(ids(visibleVaultEntries(entries, null, false, 'updated_desc')), ['a', 'b']);
+  assert.deepEqual(ids(visibleVaultEntries(entries, null, false, 'updated_asc')), ['b', 'a']);
+  assert.deepEqual(ids(visibleVaultEntries(entries, null, false, 'created_desc')), ['b', 'a']);
+  assert.deepEqual(ids(visibleVaultEntries(entries, null, false, 'created_asc')), ['a', 'b']);
+  assert.deepEqual(ids(entries), ['a', 'b', 'c', 'd']);
+});
+test('favorites never cross folder boundaries', () => {
+  assert.deepEqual(ids(visibleVaultEntries(entries, null, true, 'updated_desc')), ['b']);
+  assert.deepEqual(ids(visibleVaultEntries(entries, 'folder', true, 'updated_desc')), ['c']);
+  assert.deepEqual(ids(visibleVaultEntries(entries, 'missing', true, 'updated_desc')), []);
+});
+test('sort retains submillisecond ordering for PostgreSQL versions', () => {
+  const input = [
+    { ...entries[0], updated_at: '2026-12-21T10:00:00.123002+00:00' },
+    { ...entries[1], updated_at: '2026-12-21T10:00:00.123001Z' },
+  ];
+  assert.deepEqual(ids(visibleVaultEntries(input, null, false, 'updated_asc')), ['b', 'a']);
 });
