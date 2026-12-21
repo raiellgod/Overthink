@@ -57,7 +57,7 @@ Pensamentos e Projetos terão o mesmo padrão de navegação e CRUD, mas serão 
 
 Incluir um símbolo autoral discreto combinando uma rosa e um tridente, como homenagem pessoal do criador, sem apresentá-lo como ponto riscado tradicional ou símbolo exclusivo de uma entidade.
 
-Proposta de aplicação: pequena marca d’água no rodapé da tela de configurações (ou área Sobre, caso exista), em violeta profundo ou vinho escurecido, harmonizada com a identidade visual do Overthink. A posição, a cor e o desenho serão validados visualmente antes da implementação. Não utilizar texto religioso, animações, ações secretas, identificadores de usuários ou dados privados. Não comprometer a leitura, a acessibilidade, a proteção de tela ou o fluxo de autenticação. A marca deve ser apenas decorativa, sem foco ou anúncio por leitor de tela.
+Aplicação aprovada: opção A (rosa e tridente integrados), com maior discrição e presença em todas as telas navegáveis. Marca estática de 14 × 16 unidades de layout, violeta profundo (#403047), em uma camada global no canto superior direito da área segura; validar a execução no Android. Não utilizar texto religioso, animações, ações secretas, identificadores de usuários ou dados privados. Não comprometer a leitura, a acessibilidade, a proteção de tela ou o fluxo de autenticação. A marca deve ser apenas decorativa, sem foco ou anúncio por leitor de tela.
 
 Implementar na fase 1.1.04, usando um recurso visual original e sem novas dependências se possível. Não alterar o ícone principal do aplicativo.
 
@@ -110,7 +110,7 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Commit realizado         |
 | 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
 | 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Concluída no DEV         |
-| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Em andamento             |
+| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Concluída                |
 | 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente                 |
 | 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
 | 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente                 |
@@ -193,3 +193,13 @@ Antes da ativação, resolver os rascunhos legados de todas as contas e disposit
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.04C — assinatura visual.
+
+Fase 1.1.04C concluída: Android 6/6 aprovado. Próxima fase: 1.1.05.
+
+### Encerramento da fase 1.1.04C
+
+- Android: 6/6 aprovados.
+- Assinatura global de rosa e tridente validada.
+- Privacidade e navegação preservadas.
+- Fase 1.1.04 concluída funcionalmente.
+- Próxima fase: 1.1.05 — sessões e recuperação individual.

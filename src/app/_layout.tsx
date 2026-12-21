@@ -10,6 +10,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { CreatorSignature } from '@/components/ui/creator-signature';
 import { colors } from '@/constants/colors';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 
@@ -70,12 +71,19 @@ export default function RootLayout() {
     <AuthProvider>
       <StatusBar style="light" />
 
-      <RootNavigator />
+      <View style={styles.app}>
+        <RootNavigator />
+        <CreatorSignature />
+      </View>
     </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  app: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
   loading: {
     flex: 1,
     alignItems: 'center',

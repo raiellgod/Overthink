@@ -653,3 +653,22 @@ Não ativar o modelo 1.1 em produção nesta etapa.
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.04C — assinatura visual.
+
+### Fase 1.1.04C — Assinatura visual
+
+Estado: opção A aprovada pelo criador; implementação concluída, Android 6/6 aprovado.
+
+- Rosa e tridente integrados, símbolo autoral sem pretensão de representar ponto riscado tradicional.
+- Marca decorativa estática, 14 × 16 unidades de layout, em violeta profundo (#403047), no canto superior direito da área segura de todas as telas navegáveis.
+- Por solicitação posterior do criador, inclui login, bloqueio, formulários, configurações e áreas de conteúdo; uma única camada global, sem dados privados. O carregamento inicial de fontes e os diálogos nativos não são telas navegáveis.
+- Sem foco, anúncio por leitor de tela, ação oculta ou captura de eventos de toque pela marca.
+- Sem nova dependência, configuração nativa, mudança do ícone, migration ou acesso a dados.
+- Produção preservada. Próxima fase após aprovação: 1.1.05 — sessões e recuperação individual.
+
+### Encerramento da fase 1.1.04C
+
+- Android: 6/6 aprovados.
+- Assinatura global de rosa e tridente validada.
+- Privacidade e navegação preservadas.
+- Fase 1.1.04 concluída funcionalmente.
+- Próxima fase: 1.1.05 — sessões e recuperação individual.
