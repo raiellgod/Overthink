@@ -581,3 +581,26 @@ Estado: concluída em 21/12/2026.
 
 Próxima etapa: 1.1.03B — modelo de pastas simples,
 migração dos registros legados e estratégia de compatibilidade.
+
+### Fase 1.1.03B — Modelo de pastas simples e preparação da migração
+
+Estado: implementação preparada, validação no Supabase DEV pendente.
+
+- Migration 0008: estrutura privada de pastas e entradas com área obrigatória,
+  pasta opcional, PIN individual opcional, data, prévia e favorito.
+- Migração transacional de preparação com verificação de contagem, conteúdo,
+  hashes, datas, propriedade e vínculos; sem alteração dos registros legados.
+- Projetos viram pastas com nome composto; pastas antigas vazias permanecem;
+  descrições não vazias tornam-se entradas próprias. Identificadores de
+  pensamentos, ideias e projetos são preservados; entradas de descrição
+  e pastas vazias recebem IDs novos rastreáveis pela origem.
+- Prévia de pensamentos com PIN individual e descrições antigas inicia oculta;
+  demais entradas mantêm a configuração padrão de prévia habilitada.
+- Isolamento por conta e área no banco, RLS e nenhuma RPC de cliente nova.
+- Enquanto a nova interface não estiver pronta, o legado continua como única
+  fonte oficial editável; a cópia privada pode ficar desatualizada.
+- Ativação futura exigirá uma nova cópia consistente, bloqueio das escritas
+  legadas e mudança de fonte em uma única transação; a rotina de reconstrução
+  não é permitida depois da ativação.
+- Teste SQL transacional de 15 verificações preparado; aprovação no DEV pendente.
+- Não executar a migration em produção nesta etapa.

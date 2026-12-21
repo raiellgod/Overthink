@@ -143,4 +143,34 @@ Usar pnpm, VS Code, Git Bash, commits em inglês e documentação PT-BR. Trabalh
 
 Fase concluída: 1.1.03A — comparação atômica de versões (SQL 12/12 e Android 10/10 aprovados).
 
-Próxima etapa: 1.1.03B — estrutura de pastas simples e migração dos dados legados.
+Fase atual: 1.1.03B — estrutura privada e preparação da migração (validação pendente).
+
+Próxima etapa: 1.1.04 — APIs, interface unificada e ativação controlada no DEV.
+
+### Estratégia de transição do modelo de armazenamento
+
+A migration 0008 cria as tabelas privadas de preparação v11_folders,
+v11_entries e v11_storage_state. A primeira cópia dos registros é
+transacional, somente com dados do próprio ambiente. As tabelas históricas e
+as RPCs da 1.0 permanecem como fonte oficial até a ativação do novo modelo.
+A cópia não tem API de cliente e não deve receber gravações do aplicativo.
+
+A fase 1.1.04 deverá criar as APIs protegidas e executar a ativação no DEV
+somente quando os fluxos antigos puderem ser bloqueados no servidor.
+A ativação exige uma nova cópia sob bloqueio de escritas legadas, verificação
+de integridade, revogação das operações legadas de conteúdo e mudança do
+estado de armazenamento na mesma transação. A rotina de reconstrução é
+administrativa e recusa execução após ativação. Não reativar a versão 1.0
+após gravações no novo modelo sem reconciliar os dados; backup e plano de
+restauração são requisitos de publicação, não tarefas já concluídas.
+
+O mapeamento de origem não depende da área atual, permitindo futuras
+transferências. Cópias novas devem ter nova identidade sem origem legada
+duplicada; em transferência, conflitos de identificadores entre áreas exigem
+remapeamento explícito. Durante a preparação, identificadores gerados para
+pastas antigas vazias e entradas de descrição podem mudar a cada reconstrução;
+não devem ser utilizados por clientes antes do cutover.
+
+Rascunhos pendentes da 1.0/1.1.02 precisam de tratamento explícito antes
+da ativação, em especial descrições de projetos e ideias. Não descartar
+rascunhos automaticamente nem permitir sobrescrita por versões desatualizadas.
