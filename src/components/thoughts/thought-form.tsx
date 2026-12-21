@@ -61,6 +61,10 @@ export function PinFields({
 type ThoughtFormProps = {
   mode: 'create' | 'edit';
   initialContent?: string;
+  initialIndividual?: boolean;
+  draftStatus?: string;
+  onDraftChange?: (content: string, individual: boolean) => void;
+  onDiscard?: () => void;
   busy?: boolean;
   error?: string;
   onSave: (content: string, pin: string | null) => void;
@@ -70,13 +74,18 @@ type ThoughtFormProps = {
 export function ThoughtForm({
   mode,
   initialContent = '',
+  initialIndividual = false,
+  draftStatus,
+  onDraftChange,
+  onDiscard,
   busy = false,
   error = '',
   onSave,
   onCancel,
 }: ThoughtFormProps) {
   const [content, setContent] = useState(initialContent);
-  const [individual, setIndividual] = useState(false);
+  const [individual, setIndividual] = useState(initialIndividual);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [pin, setPin] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [validation, setValidation] = useState('');
@@ -111,7 +120,10 @@ export function ThoughtForm({
         placeholder="Escreva seus pensamentos..."
         placeholderTextColor={colors.muted}
         value={content}
-        onChangeText={setContent}
+        onChangeText={(value) => {
+          setContent(value);
+          onDraftChange?.(value, individual);
+        }}
         multiline
         textAlignVertical="top"
         autoCorrect={false}
@@ -135,6 +147,7 @@ export function ThoughtForm({
             disabled={busy}
             onPress={() => {
               setIndividual(!individual);
+              onDraftChange?.(content, !individual);
               setPin('');
               setConfirmation('');
               setValidation('');
@@ -163,7 +176,39 @@ export function ThoughtForm({
 
       <AuthButton label="Salvar pensamento" loading={busy} onPress={submit} />
 
-      <AuthButton label="Cancelar" secondary disabled={busy} onPress={onCancel} />
+      {draftStatus && (
+        <Text accessibilityLiveRegion="polite" style={styles.description}>
+          {draftStatus}
+        </Text>
+      )}
+
+      <AuthButton
+        label={onDraftChange ? 'Voltar mantendo rascunho' : 'Cancelar'}
+        secondary
+        disabled={busy}
+        onPress={onCancel}
+      />
+
+      {onDiscard &&
+        (confirmDiscard ? (
+          <>
+            <Text style={styles.warning}>Descartar este rascunho permanentemente?</Text>
+            <AuthButton label="Confirmar descarte" disabled={busy} onPress={onDiscard} />
+            <AuthButton
+              label="Continuar escrevendo"
+              secondary
+              disabled={busy}
+              onPress={() => setConfirmDiscard(false)}
+            />
+          </>
+        ) : (
+          <AuthButton
+            label="Descartar rascunho"
+            secondary
+            disabled={busy}
+            onPress={() => setConfirmDiscard(true)}
+          />
+        ))}
     </AuthScreen>
   );
 }

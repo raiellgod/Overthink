@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AuthButton, AuthInput, AuthScreen } from '@/components/auth/auth-ui';
+import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
 
 import { ActivityTextInput } from '@/components/ui/activity-text-input';
 
@@ -21,17 +21,44 @@ type ProjectFormProps = {
   title: string;
   type: FormType;
   initialValues?: Partial<FormValues>;
+  draftStatus?: string;
+  busy?: boolean;
+  error?: string;
+  onDraftChange?: (values: FormValues) => void;
+  onDiscard?: () => void;
   onSubmit: (values: FormValues) => void;
   onCancel: () => void;
 };
 
-export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: ProjectFormProps) {
-  const [name, setName] = useState(initialValues?.name ?? '');
+export function ProjectForm({
+  title,
+  type,
+  initialValues,
+  draftStatus,
+  busy = false,
+  error = '',
+  onDraftChange,
+  onDiscard,
+  onSubmit,
+  onCancel,
+}: ProjectFormProps) {
+  const [values, setValues] = useState<FormValues>({
+    name: initialValues?.name ?? '',
+    description: initialValues?.description ?? '',
+    content: initialValues?.content ?? '',
+  });
+  const latest = useRef(values);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
-  const [description, setDescription] = useState(initialValues?.description ?? '');
+  function change(field: keyof FormValues, value: string) {
+    if (busy) return;
+    const next = { ...latest.current, [field]: value };
+    latest.current = next;
+    setValues(next);
+    onDraftChange?.(next);
+  }
 
-  const [content, setContent] = useState(initialValues?.content ?? '');
-
+  const { name, description, content } = values;
   const valid = type === 'idea' ? content.trim().length > 0 : name.trim().length > 0;
 
   return (
@@ -44,7 +71,8 @@ export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: 
         <AuthInput
           label={type === 'folder' ? 'Nome da pasta' : 'Nome do projeto'}
           value={name}
-          onChangeText={setName}
+          onChangeText={(value) => change('name', value)}
+          editable={!busy}
           autoCorrect={false}
           spellCheck={false}
           autoComplete="off"
@@ -62,7 +90,8 @@ export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: 
             accessibilityLabel="Descrição do projeto"
             style={styles.input}
             value={description}
-            onChangeText={setDescription}
+            onChangeText={(value) => change('description', value)}
+            editable={!busy}
             placeholder="Descreva seu projeto..."
             placeholderTextColor={colors.muted}
             multiline
@@ -84,7 +113,8 @@ export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: 
             accessibilityLabel="Conteúdo da ideia"
             style={[styles.input, styles.ideaInput]}
             value={content}
-            onChangeText={setContent}
+            onChangeText={(value) => change('content', value)}
+            editable={!busy}
             placeholder="Escreva sua ideia..."
             placeholderTextColor={colors.muted}
             multiline
@@ -100,7 +130,7 @@ export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: 
 
       <AuthButton
         label="Continuar"
-        disabled={!valid}
+        disabled={!valid || busy}
         onPress={() =>
           onSubmit({
             name: name.trim(),
@@ -110,7 +140,40 @@ export function ProjectForm({ title, type, initialValues, onSubmit, onCancel }: 
         }
       />
 
-      <AuthButton label="Cancelar" secondary onPress={onCancel} />
+      {draftStatus && (
+        <Text accessibilityLiveRegion="polite" style={styles.label}>
+          {draftStatus}
+        </Text>
+      )}
+      <AuthMessage error message={error} />
+
+      <AuthButton
+        label={onDraftChange ? 'Voltar mantendo rascunho' : 'Cancelar'}
+        secondary
+        disabled={busy}
+        onPress={onCancel}
+      />
+
+      {onDiscard &&
+        (confirmDiscard ? (
+          <>
+            <Text style={styles.label}>Descartar este rascunho permanentemente?</Text>
+            <AuthButton label="Confirmar descarte" disabled={busy} onPress={onDiscard} />
+            <AuthButton
+              label="Continuar escrevendo"
+              secondary
+              disabled={busy}
+              onPress={() => setConfirmDiscard(false)}
+            />
+          </>
+        ) : (
+          <AuthButton
+            label="Descartar rascunho"
+            secondary
+            disabled={busy}
+            onPress={() => setConfirmDiscard(true)}
+          />
+        ))}
     </AuthScreen>
   );
 }

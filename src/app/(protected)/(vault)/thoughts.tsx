@@ -17,6 +17,8 @@ import { useVaultActivity } from '@/contexts/vault-activity';
 
 import { AuthButton, AuthScreen } from '@/components/auth/auth-ui';
 
+import { RecordDraftGate } from '@/components/drafts/record-draft-gate';
+
 import { ChangeThoughtPinForm, ThoughtForm } from '@/components/thoughts/thought-form';
 
 import { LockedCard, PinPrompt, StatePanel } from '@/components/ui/protected-ui';
@@ -26,19 +28,27 @@ import { ThoughtTransferForm } from '@/components/transfers/transfer-form';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 
-import { PrivacyError } from '@/services/privacy.service';
+import { useAuth } from '@/providers/auth-provider';
+import {
+  recordDraftStorage,
+  thoughtDraftStorage,
+  type ThoughtDraft,
+} from '@/services/draft-storage.service';
+
+import { PrivacyError, privacyService } from '@/services/privacy.service';
 
 import { thoughtService, type Thought, type ThoughtSummary } from '@/services/thought.service';
 
 type Operation =
   | { type: 'read' | 'edit' | 'delete'; id: string }
-  | { type: 'update'; id: string; content: string }
+  | { type: 'update'; id: string; content: string; baseVersion: string }
   | { type: 'change-pin'; id: string; newPin: string | null };
 
 type Screen =
   | { kind: 'transfer'; id: string }
   | { kind: 'list' }
-  | { kind: 'create' }
+  | { kind: 'create-pin' }
+  | { kind: 'create'; draft: ThoughtDraft | null }
   | { kind: 'read'; item: Thought }
   | { kind: 'edit'; item: Thought }
   | { kind: 'pin'; operation: Operation }
@@ -96,15 +106,14 @@ function formatTime(value: string) {
   });
 }
 
-async function executeOperation(operation: Operation, pin: string): Promise<Thought | null> {
+async function executeOperation(
+  operation: Exclude<Operation, { type: 'update' }>,
+  pin: string,
+): Promise<Thought | null> {
   switch (operation.type) {
     case 'read':
     case 'edit':
       return thoughtService.read(operation.id, pin);
-
-    case 'update':
-      await thoughtService.update(operation.id, pin, operation.content);
-      return null;
 
     case 'delete':
       await thoughtService.remove(operation.id, pin);
@@ -116,7 +125,7 @@ async function executeOperation(operation: Operation, pin: string): Promise<Thou
   }
 }
 
-function ThoughtsContent() {
+function ThoughtsContent({ accountId }: { accountId: string }) {
   const registerActivity = useVaultActivity();
   const [screen, setScreen] = useState<Screen>({
     kind: 'list',
@@ -126,6 +135,8 @@ function ThoughtsContent() {
   const [items, setItems] = useState<ThoughtSummary[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [draftStatus, setDraftStatus] = useState('');
+  const draftRevision = useRef(0);
 
   const active = useRef(false);
   const generation = useRef(0);
@@ -232,15 +243,22 @@ function ThoughtsContent() {
     setError('');
 
     try {
-      const request = thoughtService.create(content, pin);
+      const request = thoughtDraftStorage.saveConfirmed(accountId, () =>
+        thoughtService.create(content, pin),
+      );
 
       Keyboard.dismiss();
 
-      await request;
+      const cleaned = await request;
 
       if (!isCurrent()) return;
 
       void refresh();
+      if (!cleaned) {
+        setError(
+          'Pensamento salvo, mas o rascunho não foi removido. Não salve a mesma cópia novamente.',
+        );
+      }
     } catch (err) {
       if (!isCurrent()) return;
 
@@ -270,10 +288,81 @@ function ThoughtsContent() {
     void refresh();
   }
 
+  function persistDraft(content: string, individual: boolean) {
+    if (!active.current || creating.current || AppState.currentState !== 'active') return;
+
+    const revision = ++draftRevision.current;
+    const current = generation.current;
+    const isCurrent = () =>
+      active.current && current === generation.current && revision === draftRevision.current;
+
+    setDraftStatus('Salvando rascunho…');
+    void thoughtDraftStorage.write(accountId, { content, individual }).then(
+      () => {
+        if (isCurrent()) setDraftStatus('Rascunho salvo neste dispositivo.');
+      },
+      () => {
+        if (isCurrent()) {
+          setDraftStatus('Rascunho não salvo. Salve o pensamento antes de sair.');
+        }
+      },
+    );
+  }
+
+  async function discardDraft() {
+    if (!active.current || creating.current || AppState.currentState !== 'active') return;
+
+    const current = generation.current;
+    const isCurrent = () =>
+      active.current && current === generation.current && AppState.currentState === 'active';
+
+    creating.current = true;
+    draftRevision.current += 1;
+    setBusy(true);
+    setError('');
+
+    try {
+      await thoughtDraftStorage.discard(accountId);
+      if (isCurrent()) void refresh();
+    } catch {
+      if (isCurrent()) setError('Não foi possível descartar o rascunho.');
+    } finally {
+      if (isCurrent()) {
+        creating.current = false;
+        setBusy(false);
+      }
+    }
+  }
+
+  if (screen.kind === 'create-pin') {
+    return (
+      <PinPrompt
+        title="Novo pensamento"
+        description="Informe o PIN padrão para escrever ou retomar seu rascunho."
+        onVerify={async (pin) => {
+          await privacyService.verifyPin(pin);
+          return thoughtDraftStorage.read(accountId);
+        }}
+        onSuccess={(draft) => {
+          if (!active.current || AppState.currentState !== 'active') return;
+
+          setDraftStatus(draft ? 'Rascunho recuperado. Confira antes de salvar.' : '');
+          setScreen({ kind: 'create', draft });
+        }}
+        onCancel={cancel}
+      />
+    );
+  }
+
   if (screen.kind === 'create') {
     return (
       <ThoughtForm
         mode="create"
+        initialContent={screen.draft?.content}
+        initialIndividual={screen.draft?.individual}
+        draftStatus={draftStatus}
+        onDraftChange={persistDraft}
+        onDiscard={() => void discardDraft()}
         busy={busy}
         error={error}
         onSave={(content, pin) => {
@@ -288,23 +377,81 @@ function ThoughtsContent() {
     const item = screen.item;
 
     return (
-      <ThoughtForm
-        mode="edit"
-        initialContent={item.content}
-        onSave={(content) => {
-          requestPin({
-            type: 'update',
-            id: item.id,
-            content,
-          });
-        }}
+      <RecordDraftGate
+        key={item.id}
+        accountId={accountId}
+        slot={`thoughts.edit.${item.id}`}
+        baseVersion={item.updated_at}
+        serverValues={{ name: '', description: '', content: item.content }}
         onCancel={cancel}
-      />
+      >
+        {(draft) => (
+          <ThoughtForm
+            mode="edit"
+            initialContent={draft.initialValues.content}
+            draftStatus={draft.status}
+            busy={draft.busy}
+            error={draft.error}
+            onDraftChange={(content) => draft.onChange({ name: '', description: '', content })}
+            onDiscard={draft.onDiscard}
+            onSave={(content) => {
+              requestPin({
+                type: 'update',
+                id: item.id,
+                content,
+                baseVersion: item.updated_at,
+              });
+            }}
+            onCancel={cancel}
+          />
+        )}
+      </RecordDraftGate>
     );
   }
 
   if (screen.kind === 'pin') {
     const operation = screen.operation;
+
+    if (operation.type === 'update') {
+      return (
+        <PinPrompt
+          title={operationTitles.update}
+          onVerify={(pin) => {
+            const current = generation.current;
+            return recordDraftStorage.saveConfirmed(
+              accountId,
+              `thoughts.edit.${operation.id}`,
+              async () => {
+                const latest = await thoughtService.read(operation.id, pin);
+                if (latest.updated_at !== operation.baseVersion) {
+                  throw new PrivacyError(
+                    'O pensamento mudou. Volte e abra a edição novamente para comparar o rascunho.',
+                  );
+                }
+
+                if (
+                  !active.current ||
+                  generation.current !== current ||
+                  AppState.currentState !== 'active'
+                ) {
+                  throw new PrivacyError('Sessão encerrada.');
+                }
+
+                await thoughtService.update(operation.id, pin, operation.content);
+              },
+            );
+          }}
+          onSuccess={(cleaned) => {
+            if (!active.current || AppState.currentState !== 'active') return;
+            void refresh();
+            if (!cleaned) {
+              setError('Edição salva, mas não foi possível remover o rascunho local.');
+            }
+          }}
+          onCancel={cancel}
+        />
+      );
+    }
 
     return (
       <PinPrompt
@@ -466,12 +613,14 @@ function ThoughtsContent() {
           accessibilityRole="button"
           accessibilityLabel="Novo pensamento"
           disabled={status !== 'ready'}
-          onPress={() => setScreen({ kind: 'create' })}
+          onPress={() => setScreen({ kind: 'create-pin' })}
           style={[styles.addButton, status !== 'ready' && styles.disabled]}
         >
           <Plus size={24} color={colors.background} />
         </Pressable>
       </View>
+
+      {!!error && <Text style={styles.description}>{error}</Text>}
 
       {status === 'loading' ? (
         <StatePanel type="loading" title="Carregando pensamentos" />
@@ -515,8 +664,9 @@ function ThoughtsContent() {
 
 export default function ThoughtsPage() {
   const focused = useIsFocused();
+  const { user } = useAuth();
 
-  return focused ? <ThoughtsContent /> : null;
+  return focused && user ? <ThoughtsContent key={user.id} accountId={user.id} /> : null;
 }
 
 const styles = StyleSheet.create({

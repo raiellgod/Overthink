@@ -1,7 +1,7 @@
 # Overthink 1.1.0 — Privacidade sem atrito
 
 Data de aprovação: 19/12/2026.
-Estado: planejamento aprovado; implementação e validação pendentes.
+Estado: planejamento aprovado; implementação em andamento.
 Base: 1.0.0 (tag preservada); desenvolvimento em branch `release/1.1`.
 
 Este documento prevalece sobre as regras da 1.0 exclusivamente para a versão 1.1. Os documentos anteriores preservam o histórico do produto. A interface continua em português brasileiro, exclusivamente escura, com a identidade visual atual.
@@ -104,17 +104,17 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 
 ## 6. Roadmap e critérios de conclusão
 
-| Fase   | Entrega                                                 | Estimativa | Estado                |
-| ------ | ------------------------------------------------------- | ---------- | --------------------- |
-| 1.1.00 | Documentação e preparação                               | 30 min     | Planejamento aprovado |
-| 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Pendente              |
-| 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Pendente              |
-| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Pendente              |
-| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Pendente              |
-| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente              |
-| 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente              |
-| 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente              |
-| 1.1.08 | Documentação, APK e release                             | 1 h        | Pendente              |
+| Fase   | Entrega                                                 | Estimativa | Estado                   |
+| ------ | ------------------------------------------------------- | ---------- | ------------------------ |
+| 1.1.00 | Documentação e preparação                               | 30 min     | Planejamento aprovado    |
+| 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Commit realizado         |
+| 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
+| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Pendente                 |
+| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Pendente                 |
+| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente                 |
+| 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
+| 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente                 |
+| 1.1.08 | Documentação, APK e release                             | 1 h        | Pendente                 |
 
 Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de builds e eventuais ajustes de migração. Reestimar ao concluir a fase 1.1.03.
 
@@ -141,4 +141,4 @@ Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de bui
 
 Usar pnpm, VS Code, Git Bash, commits em inglês e documentação PT-BR. Trabalhar em release/1.1; não modificar main ou publicar produção sem aprovação. Antes de cada commit, executar as verificações aplicáveis, verificar .env ignorado, executar git add . e revisar git status/diff staged. Atualizar docs/03_DEV_STATE.md ao final das fases; não declarar implementação aprovada sem testes reais.
 
-Próxima fase: 1.1.01 — corrigir o temporizador de inatividade e a digitação. Manter a versão 1.0 instalável e os dados existentes intactos durante o desenvolvimento.
+Próxima fase: 1.1.03 — Banco de dados, migração e comparação atômica de versões.

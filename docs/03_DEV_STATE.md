@@ -506,3 +506,58 @@ Próxima fase: 1.1.01 — Correção da inatividade e digitação.
 
 Nenhuma alteração funcional ou migration de produção
 foi realizada nesta fase.
+
+### Fase 1.1.01 — Atividade e ambiente de desenvolvimento
+
+- Commit 82fb169 enviado à branch release/1.1.
+- Formatação, lint, TypeScript e Expo Doctor (20/20) aprovados antes do commit.
+- Tempo de inatividade configurável e atividade de digitação implementados.
+- Ambiente DEV separado do APK de produção; porta de desenvolvimento padronizada em 8082.
+- Digitação contínua e bloqueio real após inatividade confirmados novamente na fase 1.1.02A.
+
+### Fase 1.1.02 — Rascunhos protegidos
+
+#### 1.1.02A — Novos pensamentos
+
+Estado: 14/14 testes Android aprovados em 21/12/2026.
+
+- Rascunho criptografado localmente no SecureStore, isolado por conta.
+- Retomada mediante PIN padrão; PIN individual nunca persistido no rascunho.
+- Bloqueio, descarte, sucesso da gravação definitiva e isolamento validados.
+
+#### 1.1.02B — Edições e Projetos
+
+Estado: 18/18 testes Android aprovados em 21/12/2026.
+
+- Rascunhos por conta, área, registro ou contexto de criação.
+- Edição de pensamentos e criação/edição de pastas, projetos e ideias.
+- Autorização individual preservada; sessão de Projetos sem repetição desnecessária de PIN.
+- Comparação explícita de versões quando o registro muda desde o início da edição.
+- Nova leitura antes da gravação de uma edição; a verificação ainda não é atômica no servidor.
+- Proteger definitivamente contra concorrência entre dispositivos na fase 1.1.03, com
+  comparação de versão dentro da própria operação de escrita.
+- Limite local provisório mantido; falhas não são tratadas como salvamento confirmado.
+- Nenhuma migration ou nova dependência nesta entrega.
+- Testes simulados do armazenamento: 12/12 aprovados; não substituem os testes no Android.
+
+### Encerramento da fase 1.1.02
+
+- Testes Android da etapa A: 14/14 aprovados.
+- Testes Android da etapa B: 18/18 aprovados.
+- Total: 32/32 testes funcionais aprovados.
+- Testes simulados do armazenamento: 12/12 aprovados.
+- Rascunhos protegidos na criação e edição.
+- Recuperação após bloqueio validada.
+- Isolamento entre contas validado.
+- Comparação de versões validada.
+- Nenhuma alteração no banco de produção.
+- Nenhuma dependência adicional.
+
+Estado: fase funcionalmente concluída.
+
+Pendência para a fase 1.1.03:
+implementar a proteção atômica contra gravações
+simultâneas no servidor.
+
+Próxima fase: 1.1.03 — Banco de dados, migração
+e simplificação da estrutura.
