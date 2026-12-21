@@ -151,6 +151,11 @@ function entry(value: unknown): VaultEntry {
     !Number.isFinite(Date.parse(r.created_at))
   )
     throw new VaultError('RESPONSE');
+  if (!base.preview_hidden && typeof r.preview === 'string') {
+    const length = Array.from(r.preview).length;
+    if (length > 21 || (length === 21 && !r.preview.endsWith('…')))
+      throw new VaultError('RESPONSE');
+  }
   return {
     ...base,
     preview: base.preview_hidden ? null : r.preview,

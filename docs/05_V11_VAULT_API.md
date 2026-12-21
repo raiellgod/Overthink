@@ -166,3 +166,19 @@ Testes simulados: `node --test scripts/test-v11-vault-client.cjs` (23/23). Valid
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.06B — busca protegida.
+
+### Encerramento da fase 1.1.06B
+
+- SQL: 12/12 aprovados.
+- Android: 16/16 aprovados.
+- Testes simulados: 40/40 aprovados.
+- Busca protegida validada.
+- Pesquisa insensível a acentos e maiúsculas validada.
+- Integração com favoritos e ordenação validada.
+- Isolamento dos textos por pasta preservado.
+- Proteção das prévias ocultas preservada.
+- Descarte da pesquisa após bloqueio validado.
+- Sem novas migrations ou dependências.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.06C — transferências entre áreas.

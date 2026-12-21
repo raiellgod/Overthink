@@ -14,16 +14,36 @@ function subMilliseconds(value: string) {
   return Number((value.match(/\.(\d+)/)?.[1] ?? '').padEnd(6, '0').slice(3, 6));
 }
 
+// Busca local exclusivamente sobre a prévia que já pode ser exibida.
+export function normalizeVaultQuery(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 export function visibleVaultEntries(
   entries: readonly VaultEntry[],
   folder: string | null,
   favoritesOnly: boolean,
   sort: VaultSort,
+  query = '',
 ) {
+  const term = normalizeVaultQuery(query);
   const key = sort.startsWith('created') ? 'created_at' : 'updated_at';
   const direction = sort.endsWith('asc') ? 1 : -1;
   return entries
-    .filter((entry) => entry.folder_id === folder && (!favoritesOnly || entry.favorite))
+    .filter((entry) => {
+      if (entry.folder_id !== folder || (favoritesOnly && !entry.favorite)) return false;
+      if (!term) return true;
+      // Never search full contents, names, IDs, hidden previews or placeholder labels.
+      return (
+        !entry.preview_hidden &&
+        typeof entry.preview === 'string' &&
+        normalizeVaultQuery(entry.preview).includes(term)
+      );
+    })
     .sort((a, b) => {
       const difference =
         Date.parse(a[key]) - Date.parse(b[key]) ||

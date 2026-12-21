@@ -572,3 +572,112 @@ test('sort retains submillisecond ordering for PostgreSQL versions', () => {
   ];
   assert.deepEqual(ids(visibleVaultEntries(input, null, false, 'updated_asc')), ['b', 'a']);
 });
+
+const searchable = [
+  { ...entries[0], preview: 'Reunião de equipe…', preview_hidden: false, individual: false },
+  { ...entries[1], preview: 'Reunião de vendas', preview_hidden: false, individual: true },
+  { ...entries[2], preview: 'Reunião interna', preview_hidden: false, individual: false },
+  { ...entries[3], preview: 'Reunião externa', preview_hidden: false, individual: false },
+  { ...entries[0], id: 'hidden', preview: null, preview_hidden: true, favorite: true },
+  { ...entries[0], id: 'invalid-hidden', preview: 'Reunião confidencial', preview_hidden: true },
+  {
+    ...entries[0],
+    id: 'suffix',
+    preview: 'Apenas o começo…',
+    preview_hidden: false,
+    content: 'Reunião confidencial',
+  },
+];
+
+test('search ignores case and accents and respects the current folder', () => {
+  assert.deepEqual(
+    ids(visibleVaultEntries(searchable, null, false, 'updated_desc', '  REUNIAO  ')),
+    ['a', 'b'],
+  );
+  assert.deepEqual(
+    ids(visibleVaultEntries(searchable, 'folder', false, 'updated_desc', 'reunião')),
+    ['c'],
+  );
+  assert.deepEqual(
+    ids(visibleVaultEntries(searchable, 'other', false, 'updated_desc', 'reunião')),
+    ['d'],
+  );
+});
+test('search never matches hidden or full content, even if present in a malformed input', () => {
+  assert.deepEqual(
+    ids(visibleVaultEntries(searchable, null, false, 'updated_desc', 'confidencial')),
+    [],
+  );
+  assert.deepEqual(
+    ids(visibleVaultEntries(searchable, null, false, 'updated_desc', 'Prévia oculta')),
+    [],
+  );
+});
+test('search composes with favorite filtering and ordering', () => {
+  assert.deepEqual(ids(visibleVaultEntries(searchable, null, true, 'created_desc', 'reuniao')), [
+    'b',
+  ]);
+  assert.deepEqual(ids(visibleVaultEntries(searchable, null, false, 'created_desc', 'reuniao')), [
+    'b',
+    'a',
+  ]);
+});
+test('empty search restores the current list without exposing other folders', () => {
+  const before = visibleVaultEntries(searchable, null, false, 'updated_desc');
+  assert.deepEqual(visibleVaultEntries(searchable, null, false, 'updated_desc', '  '), before);
+  assert.equal(before.includes(searchable[4]), true);
+  assert.equal(before.includes(searchable[2]), false);
+});
+test('query treated as literal text not regular expression or SQL pattern', () => {
+  for (const query of ['.*', '[', '%', '_']) {
+    assert.deepEqual(visibleVaultEntries(searchable, null, false, 'updated_desc', query), []);
+  }
+});
+test('search and ordering never mutate the source metadata', () => {
+  const before = JSON.stringify(searchable);
+  visibleVaultEntries(searchable, null, true, 'created_asc', 'reunião');
+  assert.equal(JSON.stringify(searchable), before);
+});
+test('search uses already authorized list without transmitting query or opening records', async () => {
+  const calls = [];
+  const api = load(async (name, args) => {
+    calls.push([name, args]);
+    return name === 'v11_unlock'
+      ? ok({ token })
+      : ok({ folders: [], entries: [{ ...searchable[0], content: 'SEGREDO NÃO AUTORIZADO' }] });
+  });
+  const session = await unlock(api);
+  const listing = await session.list();
+  assert.equal(Object.hasOwn(listing.entries[0], 'content'), false);
+  assert.deepEqual(
+    ids(visibleVaultEntries(listing.entries, null, false, 'updated_desc', 'reunião')),
+    ['a'],
+  );
+  assert.deepEqual(
+    visibleVaultEntries(listing.entries, null, false, 'updated_desc', 'SEGREDO'),
+    [],
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1][1].p_action, 'list');
+});
+test('list rejects an overlong visible preview instead of searching extra characters', async () => {
+  for (const preview of ['123456789012345678901', '123456789012345678901…']) {
+    const api = load(async (name) =>
+      name === 'v11_unlock'
+        ? ok({ token })
+        : ok({ folders: [], entries: [{ ...searchable[0], preview }] }),
+    );
+    const session = await unlock(api);
+    await assert.rejects(session.list(), { code: 'RESPONSE' });
+  }
+});
+test('list accepts the authorized 20 characters plus truncation marker', async () => {
+  const preview = '12345678901234567890…';
+  const api = load(async (name) =>
+    name === 'v11_unlock'
+      ? ok({ token })
+      : ok({ folders: [], entries: [{ ...searchable[0], preview }] }),
+  );
+  const session = await unlock(api);
+  assert.equal((await session.list()).entries[0].preview, preview);
+});

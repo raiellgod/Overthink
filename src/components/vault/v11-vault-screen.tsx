@@ -8,6 +8,8 @@ import {
   Plus,
   Star,
   ArrowDownUp,
+  Search,
+  X,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -28,6 +30,7 @@ import { ActivityTextInput } from '@/components/ui/activity-text-input';
 import { PinPrompt } from '@/components/ui/protected-ui';
 import {
   visibleVaultEntries,
+  normalizeVaultQuery,
   vaultSortOptions,
   type VaultSort,
 } from '@/components/vault/v11-entry-order';
@@ -262,6 +265,7 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
   const [screen, setScreen] = useState<Screen>({ kind: 'locked' });
   const [listing, setListing] = useState<VaultListing>(empty);
   const [selected, setSelected] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sort, setSort] = useState<VaultSort>('updated_desc');
   const [showSort, setShowSort] = useState(false);
@@ -279,6 +283,7 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     sessionRef.current = null;
     old?.close();
     Keyboard.dismiss();
+    setSearchQuery('');
     working.current = false;
     if (alive.current) {
       setScreen({ kind: 'locked' });
@@ -393,8 +398,11 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
   function back() {
     if (busy) return;
     if (screen.kind === 'list') {
-      if (selected !== null) setSelected(null);
-      else lock();
+      if (selected !== null) {
+        Keyboard.dismiss();
+        setSearchQuery('');
+        setSelected(null);
+      } else lock();
     } else if (screen.kind === 'locked') {
       router.replace('/home');
     } else {
@@ -412,6 +420,8 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
         return true;
       }
       if (screen.kind === 'list') {
+        Keyboard.dismiss();
+        setSearchQuery('');
         setSelected(null);
         return true;
       }
@@ -730,7 +740,10 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
           }
           setListing(data);
           setScreen({ kind: 'list' });
-          if (folderDelete) setSelected(null);
+          if (folderDelete) {
+            setSearchQuery('');
+            setSelected(null);
+          }
         },
       );
     }
@@ -768,7 +781,16 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     );
   } else {
     const selectedFolder = listing.folders.find((f) => f.id === selected);
-    const rows = visibleVaultEntries(listing.entries, selected, favoritesOnly, sort);
+    const searching = normalizeVaultQuery(searchQuery).length > 0;
+    const rows = visibleVaultEntries(listing.entries, selected, favoritesOnly, sort, searchQuery);
+    function changeSearch(value: string) {
+      const session = sessionRef.current;
+      if (!session || !current(session) || !session.valid()) {
+        lock('Sessão encerrada. Desbloqueie novamente.');
+        return;
+      }
+      setSearchQuery(value);
+    }
     function toggleFavorite(item: VaultEntry) {
       void run(
         async (session) => {
@@ -802,6 +824,7 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
         contentContainerStyle={styles.list}
         data={rows}
         keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
         onScrollBeginDrag={activity}
         refreshing={busy}
         onRefresh={() => refresh()}
@@ -858,7 +881,11 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
                       accessibilityRole="button"
                       accessibilityLabel={'Abrir pasta ' + f.name}
                       disabled={busy}
-                      onPress={() => setSelected(f.id)}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        setSearchQuery('');
+                        setSelected(f.id);
+                      }}
                     >
                       <Folder color={colors.accent} size={26} />
                       <Text style={styles.label}>{f.name}</Text>
@@ -902,6 +929,38 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
               >
                 <Plus color={colors.background} />
               </Pressable>
+            </View>
+            <View style={styles.searchField}>
+              <Search color={colors.muted} size={20} />
+              <ActivityTextInput
+                accessibilityLabel="Buscar nas prévias dos textos"
+                placeholder="Buscar nas prévias..."
+                placeholderTextColor={colors.muted}
+                style={styles.searchInput}
+                value={searchQuery}
+                onChangeText={changeSearch}
+                maxLength={100}
+                editable={!busy}
+                autoCorrect={false}
+                autoCapitalize="none"
+                autoComplete="off"
+                importantForAutofill="no"
+                spellCheck={false}
+                contextMenuHidden
+                returnKeyType="search"
+                onSubmitEditing={() => Keyboard.dismiss()}
+              />
+              {searchQuery.length > 0 && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Limpar busca"
+                  disabled={busy}
+                  style={styles.iconButton}
+                  onPress={() => changeSearch('')}
+                >
+                  <X color={colors.muted} size={20} />
+                </Pressable>
+              )}
             </View>
             <View style={styles.row}>
               <Pressable
@@ -956,9 +1015,11 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
             )}
             {rows.length === 0 && (
               <Text style={styles.muted}>
-                {favoritesOnly
-                  ? 'Nenhum favorito nesta listagem.'
-                  : 'Nenhum texto aqui. Use o botão + para começar.'}
+                {searching
+                  ? 'Nenhuma prévia corresponde à busca.'
+                  : favoritesOnly
+                    ? 'Nenhum favorito nesta listagem.'
+                    : 'Nenhum texto aqui. Use o botão + para começar.'}
               </Text>
             )}
           </View>
@@ -1068,6 +1129,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: theme.spacing.sm,
     minHeight: theme.touchTarget,
+  },
+  searchField: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: theme.spacing.sm,
+    minHeight: theme.touchTarget,
+  },
+  searchInput: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: theme.touchTarget,
+    color: colors.text,
+    fontFamily: theme.fonts.regular,
+    fontSize: 16,
+    paddingVertical: theme.spacing.sm,
   },
   filterButton: {
     flexDirection: 'row',

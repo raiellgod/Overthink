@@ -755,3 +755,29 @@ Próxima etapa após aprovação: 1.1.06 — busca, favoritos, ordenação e org
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.06B — busca protegida.
+
+### Fase 1.1.06B — Busca protegida
+
+Estado: implementação preparada; validação real no DEV pendente.
+
+- Busca local, sem RPC de pesquisa, sobre as prévias autorizadas já retornadas por `v11_vault('list')`. Ignora maiúsculas e acentos; corresponde literalmente ao texto da prévia. Prévia oculta não participa de buscas não vazias, nem pelo rótulo de ocultação.
+- O filtro respeita a pasta atual, favoritos e ordenação. Pastas permanecem visíveis para navegação e seus nomes não são pesquisados; não há busca global nem pesquisa do conteúdo integral ou de dados não exibidos.
+- Consulta mantida apenas em memória, apagada ao bloquear, trocar de aba ou navegar entre pastas. Sem histórico, logs, sugestões da aplicação ou preenchimento automático solicitado. Teclados de terceiros continuam fora do controle do aplicativo.
+- A validação do cliente rejeita prévias visíveis maiores que o contrato de 20 caracteres do PostgreSQL mais o marcador de truncamento. A listagem continua submetida aos controles da sessão existentes; uma atualização de outra sessão só é refletida após recarregar a lista ou desbloquear novamente.
+- Sem migration ou dependência nova. Suite de regressão `supabase/tests/v11_search_privacy.sql`: 12 verificações do contrato server-side no DEV ativo. Testes simulados: 40/40 aprovados. Android e SQL reais pendentes; produção preservada.
+
+### Encerramento da fase 1.1.06B
+
+- SQL: 12/12 aprovados.
+- Android: 16/16 aprovados.
+- Testes simulados: 40/40 aprovados.
+- Busca protegida validada.
+- Pesquisa insensível a acentos e maiúsculas validada.
+- Integração com favoritos e ordenação validada.
+- Isolamento dos textos por pasta preservado.
+- Proteção das prévias ocultas preservada.
+- Descarte da pesquisa após bloqueio validado.
+- Sem novas migrations ou dependências.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.06C — transferências entre áreas.
