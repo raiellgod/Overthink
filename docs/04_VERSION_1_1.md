@@ -110,7 +110,7 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Commit realizado         |
 | 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
 | 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Em andamento             |
-| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Pendente                 |
+| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Em andamento             |
 | 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente                 |
 | 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
 | 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente                 |
@@ -174,3 +174,5 @@ não devem ser utilizados por clientes antes do cutover.
 Rascunhos pendentes da 1.0/1.1.02 precisam de tratamento explícito antes
 da ativação, em especial descrições de projetos e ideias. Não descartar
 rascunhos automaticamente nem permitir sobrescrita por versões desatualizadas.
+
+Fase concluída: 1.1.04A — APIs protegidas (SQL 54/54 e Android 5/5 aprovados).

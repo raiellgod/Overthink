@@ -1,0 +1,82 @@
+# Overthink 1.1 — Fase 1.1.04A: APIs do cofre
+
+Estado: concluída e validada no Supabase DEV.
+Base: migration 0008 e aprovação informada da fase 1.1.03B (SQL 27/27, Android 4/4).
+A migration 0009 instala a API sem ativar o modelo 1.1. Não executar em produção.
+
+## Contrato da API
+
+- `v11_unlock(p_area, p_pin)`: PIN universal validado no servidor com
+  rate limiting existente. Retorna token aleatório de 256 bits uma vez.
+- `v11_vault(p_area, p_token, p_action, ...)`: valida usuário, sessão
+  Supabase, área, hash do token, validade e revisão do PIN universal.
+  Nenhum token em claro é persistido no banco.
+- Uma autorização ativa por sessão de autenticação, em uma única área.
+  Desbloquear outra área invalida a anterior inclusive se o PIN falhar.
+- Limites server-side iniciais: 15 minutos sem atividade informada e
+  máximo absoluto de 8 horas, independentemente da configuração local.
+  O cliente deverá bloquear no prazo configurado e ao sair da área,
+  minimizar, desligar a tela ou sair da conta. A fase 1.1.05 deverá
+  validar o contrato final de timeout, revogação e tratamento offline.
+- `activity` renova apenas dentro da validade; chamar exclusivamente
+  por atividade real em primeiro plano. Não é prova de atividade humana.
+- `close` revoga a sessão; `close_item` descarta a autorização individual.
+- `list`: máscaras de primeira letra e oito marcadores, datas, IDs,
+  proteção, favoritos e prévias permitidas. Limite de 20 caracteres
+  PostgreSQL (pontos de código), mais reticências se truncado. Refinar
+  segmentação visual de Unicode antes de publicar. Prévia oculta é nula.
+- `show_folder`: revelação explícita do nome completo.
+- `create_folder`, `rename_folder`, `delete_folder`: exclusão conserva
+  registros avulsos, nunca elimina seu conteúdo.
+- `create_entry`: pasta opcional, texto, PIN individual opcional,
+  prévia oculta por padrão quando há PIN individual.
+- `open_entry`: exige PIN individual quando configurado e autoriza
+  somente aquele registro e versão. Listar, abrir outro registro ou
+  revelar pasta revoga a autorização individual anterior.
+- `update_entry`, `move_entry`, `delete_entry`: versão esperada
+  obrigatória e autorização individual quando aplicável. Mover dentro
+  da área aceita pasta nula para tornar o registro avulso.
+- `p_id`: registro/pasta; `p_folder`: destino; `p_text`: nome/texto;
+  `p_expected`: updated_at retornado pelo servidor; `p_pin`: PIN da
+  abertura/criação; `p_hidden`: preferência de prévia.
+- Erros de PIN são retornos JSON, não exceções, para persistir tentativas.
+  Não registrar PIN, token, conteúdo nem respostas sensíveis em logs.
+
+## Ativação e compatibilidade
+
+A função administrativa `overthink_private.activate_v11_storage()`
+é inacessível a anon/authenticated. Ela bloqueia as tabelas legadas
+com NOWAIT, refaz e valida a cópia, revoga RPCs legadas de conteúdo
+e marca a nova fonte ativa na mesma transação. Guards nas tabelas
+legadas recusam escritas após ativação, sem remover os dados originais.
+A revogação não substitui uma janela de manutenção: drenar operações
+legadas em andamento antes do cutover real.
+
+Nesta entrega **não chamar a função de ativação isoladamente**:
+o APK atual usa RPCs da versão anterior. O teste transacional ensaia
+o cutover e desfaz a ativação e as revogações ao final. Antes do cutover
+real, implementar a interface, reconciliar rascunhos pendentes,
+validar o APK e planejar restauração e atualização obrigatória.
+
+## Testes
+
+Executar integralmente `supabase/tests/v11_vault_api.sql`, somente
+no DEV, com o modelo ainda em preparação. Esperar 27/27 verificações.
+Reexecutar os 15 testes de armazenamento e os 12 de concorrência.
+Após o rollback, verificar `activated_at is null` na tabela de estado.
+
+A execução em PostgreSQL local simulado não substitui Supabase real,
+JWTs reais, testes concorrentes multi-dispositivo e Android.
+
+## Pendências
+
+- Interface e integração dos serviços React Native na fase 1.1.04B.
+- Rascunhos legados e ativação real no DEV somente após a integração.
+- Recuperação/alteração explícita de PIN individual e ajustes finais de
+  sessão na fase 1.1.05.
+- Exclusão de pasta com conteúdo, mediante autorização individual de
+  todos os itens, ainda não implementada. O comportamento seguro atual
+  é conservar os textos avulsos.
+- Favoritos editáveis, busca, cópia e transferência entre áreas na fase
+  1.1.06; paginação e limites de listagem a revisar antes da publicação.
+- A assinatura visual será implementada na fase 1.1.04C.

@@ -604,3 +604,19 @@ Estado: implementação preparada, validação no Supabase DEV pendente.
   não é permitida depois da ativação.
 - Teste SQL transacional de 15 verificações preparado; aprovação no DEV pendente.
 - Não executar a migration em produção nesta etapa.
+
+### Fase 1.1.04A — APIs protegidas
+
+Estado: concluída e validada no DEV.
+
+- Migration 0009 aplicada com sucesso.
+- Novas APIs: 27/27 testes aprovados.
+- Regressão de armazenamento: 15/15 aprovados.
+- Regressão de concorrência: 12/12 aprovados.
+- Android: 5/5 testes de compatibilidade aprovados.
+- Total: 59/59 testes aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Modelo legado permanece ativo durante a preparação.
+- Produção preservada.
+
+Próxima etapa: 1.1.04B — interface unificada.
