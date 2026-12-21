@@ -109,7 +109,7 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.00 | Documentação e preparação                               | 30 min     | Planejamento aprovado    |
 | 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Commit realizado         |
 | 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
-| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Pendente                 |
+| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Em andamento             |
 | 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Pendente                 |
 | 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente                 |
 | 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
@@ -141,4 +141,6 @@ Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de bui
 
 Usar pnpm, VS Code, Git Bash, commits em inglês e documentação PT-BR. Trabalhar em release/1.1; não modificar main ou publicar produção sem aprovação. Antes de cada commit, executar as verificações aplicáveis, verificar .env ignorado, executar git add . e revisar git status/diff staged. Atualizar docs/03_DEV_STATE.md ao final das fases; não declarar implementação aprovada sem testes reais.
 
-Próxima fase: 1.1.03 — Banco de dados, migração e comparação atômica de versões.
+Fase concluída: 1.1.03A — comparação atômica de versões (SQL 12/12 e Android 10/10 aprovados).
+
+Próxima etapa: 1.1.03B — estrutura de pastas simples e migração dos dados legados.

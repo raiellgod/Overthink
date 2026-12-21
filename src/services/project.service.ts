@@ -38,6 +38,8 @@ const messages: Record<string, string> = {
   IDEA_NOT_FOUND: 'Ideia indisponível.',
   THOUGHT_NOT_FOUND: 'Pensamento indisponível.',
   EMPTY_NAME: 'Informe um nome.',
+  VERSION_CONFLICT: 'O registro mudou. Abra a edição novamente para comparar o rascunho.',
+  INVALID_VERSION: 'Versão indisponível. Abra a edição novamente.',
   EMPTY_CONTENT: 'Escreva algo antes de salvar.',
 };
 
@@ -158,8 +160,9 @@ export const projectService = {
     });
   },
 
-  async updateFolder(id: string, name: string, pin: string) {
-    await execute('update_folder', {
+  async updateFolder(id: string, name: string, pin: string, expectedUpdatedAt: string) {
+    await execute('update_folder_checked', {
+      p_expected_updated_at: expectedUpdatedAt,
       p_folder_id: id,
       p_name: name,
       p_pin: pin,
@@ -214,8 +217,15 @@ export const projectService = {
     return item;
   },
 
-  async updateProject(id: string, name: string, description: string, pin: string) {
-    await execute('update_project', {
+  async updateProject(
+    id: string,
+    name: string,
+    description: string,
+    pin: string,
+    expectedUpdatedAt: string,
+  ) {
+    await execute('update_project_checked', {
+      p_expected_updated_at: expectedUpdatedAt,
       p_project_id: id,
       p_name: name,
       p_description: description,
@@ -270,8 +280,9 @@ export const projectService = {
     return item;
   },
 
-  async updateIdea(id: string, content: string, pin: string) {
-    await execute('update_idea', {
+  async updateIdea(id: string, content: string, pin: string, expectedUpdatedAt: string) {
+    await execute('update_idea_checked', {
+      p_expected_updated_at: expectedUpdatedAt,
       p_idea_id: id,
       p_content: content,
       p_pin: pin,

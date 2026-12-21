@@ -19,6 +19,8 @@ const messages: Record<string, string> = {
   PIN_BLOCKED: 'Bloqueio temporário. Aguarde antes de tentar novamente.',
   PIN_NOT_CONFIGURED: 'Configure seu PIN padrão.',
   THOUGHT_NOT_FOUND: 'Pensamento indisponível.',
+  VERSION_CONFLICT: 'O registro mudou. Abra a edição novamente para comparar o rascunho.',
+  INVALID_VERSION: 'Versão indisponível. Abra a edição novamente.',
   EMPTY_CONTENT: 'Escreva algo antes de salvar.',
 };
 
@@ -101,8 +103,9 @@ export const thoughtService = {
     };
   },
 
-  async update(id: string, pin: string, content: string) {
-    await execute('update_thought', {
+  async update(id: string, pin: string, content: string, expectedUpdatedAt: string) {
+    await execute('update_thought_checked', {
+      p_expected_updated_at: expectedUpdatedAt,
       p_thought_id: id,
       p_pin: pin,
       p_content: content,

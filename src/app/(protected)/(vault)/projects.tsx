@@ -163,15 +163,8 @@ function listPrompt(location: Location): Screen {
   }
 }
 
-function ensureUnchanged(
-  latestVersion: string | undefined,
-  baseVersion: string,
-  isCurrent: () => boolean,
-) {
+function ensureCurrent(isCurrent: () => boolean) {
   if (!isCurrent()) throw new PrivacyError('Sessão encerrada.');
-  if (latestVersion !== baseVersion) {
-    throw new PrivacyError('O registro mudou. Abra a edição novamente para comparar o rascunho.');
-  }
 }
 
 function formatDate(value: string) {
@@ -385,11 +378,8 @@ function ProjectsContent({ accountId }: { accountId: string }) {
             name: current.name,
           },
           save: async (values, newPin, isCurrent) => {
-            const latest = (await projectService.listFolders(newPin)).find(
-              (folder) => folder.id === id,
-            );
-            ensureUnchanged(latest?.updated_at, current.updated_at, isCurrent);
-            await projectService.updateFolder(id, values.name, newPin);
+            ensureCurrent(isCurrent);
+            await projectService.updateFolder(id, values.name, newPin, current.updated_at);
           },
         };
       },
@@ -461,9 +451,14 @@ function ProjectsContent({ accountId }: { accountId: string }) {
             description: item.description,
           },
           save: async (values, newPin, isCurrent) => {
-            const latest = await projectService.readProject(id, newPin);
-            ensureUnchanged(latest.updated_at, item.updated_at, isCurrent);
-            await projectService.updateProject(id, values.name, values.description, newPin);
+            ensureCurrent(isCurrent);
+            await projectService.updateProject(
+              id,
+              values.name,
+              values.description,
+              newPin,
+              item.updated_at,
+            );
           },
         };
       },
@@ -534,9 +529,8 @@ function ProjectsContent({ accountId }: { accountId: string }) {
             content: item.content,
           },
           save: async (values, newPin, isCurrent) => {
-            const latest = await projectService.readIdea(id, newPin);
-            ensureUnchanged(latest.updated_at, item.updated_at, isCurrent);
-            await projectService.updateIdea(id, values.content, newPin);
+            ensureCurrent(isCurrent);
+            await projectService.updateIdea(id, values.content, newPin, item.updated_at);
           },
         };
       },

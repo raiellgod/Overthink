@@ -422,13 +422,6 @@ function ThoughtsContent({ accountId }: { accountId: string }) {
               accountId,
               `thoughts.edit.${operation.id}`,
               async () => {
-                const latest = await thoughtService.read(operation.id, pin);
-                if (latest.updated_at !== operation.baseVersion) {
-                  throw new PrivacyError(
-                    'O pensamento mudou. Volte e abra a edição novamente para comparar o rascunho.',
-                  );
-                }
-
                 if (
                   !active.current ||
                   generation.current !== current ||
@@ -437,7 +430,12 @@ function ThoughtsContent({ accountId }: { accountId: string }) {
                   throw new PrivacyError('Sessão encerrada.');
                 }
 
-                await thoughtService.update(operation.id, pin, operation.content);
+                await thoughtService.update(
+                  operation.id,
+                  pin,
+                  operation.content,
+                  operation.baseVersion,
+                );
               },
             );
           }}

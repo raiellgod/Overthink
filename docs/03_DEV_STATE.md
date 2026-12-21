@@ -561,3 +561,23 @@ simultâneas no servidor.
 
 Próxima fase: 1.1.03 — Banco de dados, migração
 e simplificação da estrutura.
+
+### Fase 1.1.03A — Comparação atômica de versões
+
+Estado: concluída em 21/12/2026.
+
+- Migration 0007 aditiva com RPCs de edição condicionadas ao updated_at original.
+- Autorização por PIN e isolamento por usuário preservados.
+- Conflitos retornam erro explícito sem substituir o conteúdo no servidor.
+- O aplicativo mantém o rascunho até a confirmação da gravação.
+- Testes SQL no Supabase DEV: 12/12 aprovados.
+- Testes Android: 10/10 aprovados.
+- Ambiente Supabase DEV separado da produção.
+- RLS habilitado nas sete tabelas privadas.
+- Validar exclusivamente em banco de desenvolvimento separado da produção.
+- As RPCs antigas continuam disponíveis para a versão 1.0; ainda permitem
+  gravação sem versão. A proteção nessa entrega vale para os novos fluxos.
+- Nenhuma alteração na estrutura de organização ou nos dados existentes.
+
+Próxima etapa: 1.1.03B — modelo de pastas simples,
+migração dos registros legados e estratégia de compatibilidade.
