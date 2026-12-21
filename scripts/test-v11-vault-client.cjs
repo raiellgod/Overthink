@@ -8,14 +8,19 @@ const js = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-function load(rpc) {
+function load(rpc, clock = performance) {
   const module = { exports: {} };
   const customRequire = (name) => {
     if (name === '@/lib/supabase') return { supabase: { rpc } };
     if (name === '@/services/privacy.service') return { PrivacyError: class extends Error {} };
     throw new Error('Unexpected import');
   };
-  new Function('require', 'module', 'exports', js)(customRequire, module, module.exports);
+  new Function('require', 'module', 'exports', 'performance', js)(
+    customRequire,
+    module,
+    module.exports,
+    clock,
+  );
   return module.exports;
 }
 const ok = (data = {}) => ({ data: { ok: true, ...data }, error: null });
@@ -224,4 +229,183 @@ test('late recovery response is not accepted after lock', async () => {
   session.close();
   finish(ok({ code: 'PIN_SET', updated_at: 'version-2' }));
   await assert.rejects(result, { code: 'VAULT_LOCKED' });
+});
+
+const fakeClock = () => {
+  let time = 0;
+  return {
+    now: () => time,
+    advance: (ms) => {
+      time += ms;
+    },
+  };
+};
+
+test('parent lock invalidates pending unlock synchronously and closes late token', async () => {
+  let finish;
+  const actions = [];
+  const api = load(async (name, args) => {
+    actions.push(args.p_action);
+    return name === 'v11_unlock'
+      ? new Promise((resolve) => {
+          finish = resolve;
+        })
+      : ok();
+  });
+  const result = unlock(api);
+  await new Promise(setImmediate);
+  api.invalidateVaultSessions();
+  finish(ok({ token }));
+  await assert.rejects(result, { code: 'VAULT_LOCKED' });
+  await new Promise(setImmediate);
+  assert.deepEqual(actions, [undefined, 'close']);
+});
+
+test('parent lock refuses queued reads and mutations even before unmount', async () => {
+  const actions = [];
+  const api = load(async (name, args) => {
+    actions.push(args.p_action);
+    return ok({ token });
+  });
+  const session = await unlock(api);
+  const read = session.list();
+  const write = session.request('delete_entry', { p_id: 'entry-id' });
+  api.invalidateVaultSessions();
+  await Promise.all([
+    assert.rejects(read, { code: 'VAULT_LOCKED' }),
+    assert.rejects(write, { code: 'VAULT_LOCKED' }),
+  ]);
+  assert.deepEqual(actions, [undefined, 'close']);
+});
+
+test('unlock of another area invalidates old session even if PIN fails', async () => {
+  const api = load(async (name, args) =>
+    name === 'v11_unlock' && args.p_area === 'projects'
+      ? { data: { ok: false, code: 'INVALID_PIN' }, error: null }
+      : ok({ token }),
+  );
+  const first = await unlock(api);
+  await assert.rejects(
+    api.unlockVault('projects', '654321', () => true),
+    { code: 'INVALID_PIN' },
+  );
+  assert.equal(first.valid(), false);
+});
+
+test('monotonic idle deadline expires at 14 minutes without traffic', async () => {
+  const clock = fakeClock();
+  const api = load(async () => ok({ token }), clock);
+  const session = await unlock(api);
+  clock.advance(14 * 60_000 - 1);
+  assert.equal(session.valid(), true);
+  clock.advance(1);
+  assert.equal(session.valid(), false);
+  await assert.rejects(session.activity(), { code: 'VAULT_LOCKED' });
+});
+
+test('actual activity renews idle deadline and is throttled', async () => {
+  const clock = fakeClock();
+  let requests = 0;
+  const api = load(async (name, args) => {
+    if (name === 'v11_unlock') return ok({ token });
+    if (args.p_action === 'activity') requests++;
+    return ok({ code: 'ACTIVITY_RECORDED' });
+  }, clock);
+  const session = await unlock(api);
+  clock.advance(10 * 60_000);
+  await Promise.all([session.activity(), session.activity()]);
+  clock.advance(29_000);
+  await session.activity();
+  assert.equal(requests, 1);
+  clock.advance(4 * 60_000);
+  assert.equal(session.valid(), true);
+  clock.advance(10 * 60_000);
+  assert.equal(session.valid(), false);
+});
+
+test('absolute deadline remains fixed despite regular activity', async () => {
+  const clock = fakeClock();
+  const api = load(
+    async (name) => (name === 'v11_unlock' ? ok({ token }) : ok({ code: 'ACTIVITY_RECORDED' })),
+    clock,
+  );
+  const session = await unlock(api);
+  for (let i = 0; i < 47; i++) {
+    clock.advance(10 * 60_000);
+    await session.activity();
+  }
+  clock.advance(9 * 60_000 - 1);
+  assert.equal(session.valid(), true);
+  clock.advance(1);
+  assert.equal(session.valid(), false);
+});
+
+test('activity delayed in queue does not turn into stale heartbeat', async () => {
+  const clock = fakeClock();
+  let finish;
+  let requests = 0;
+  const api = load(async (name, args) => {
+    if (name === 'v11_unlock') return ok({ token });
+    if (args.p_action === 'list')
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    requests++;
+    return ok({ code: 'ACTIVITY_RECORDED' });
+  }, clock);
+  const session = await unlock(api);
+  const list = session.list();
+  await new Promise(setImmediate);
+  clock.advance(60_000);
+  const activity = session.activity();
+  clock.advance(31_000);
+  finish(ok({ entries: [], folders: [] }));
+  await list;
+  await activity;
+  assert.equal(requests, 0);
+});
+
+test('activity response arriving after deadline cannot resurrect session', async () => {
+  const clock = fakeClock();
+  let finish;
+  const api = load(
+    async (name, args) =>
+      name === 'v11_unlock'
+        ? ok({ token })
+        : args.p_action === 'activity'
+          ? new Promise((resolve) => {
+              finish = resolve;
+            })
+          : ok(),
+    clock,
+  );
+  const session = await unlock(api);
+  clock.advance(13 * 60_000);
+  const pending = session.activity();
+  await new Promise(setImmediate);
+  clock.advance(60_000);
+  finish(ok({ code: 'ACTIVITY_RECORDED' }));
+  await assert.rejects(pending, { code: 'VAULT_LOCKED' });
+  assert.equal(session.valid(), false);
+});
+
+test('offline failure or unexpected activity response is not considered renewal', async () => {
+  for (const response of [{ data: null, error: { message: 'offline' } }, ok({ code: 'OTHER' })]) {
+    const clock = fakeClock();
+    const api = load(async (name) => (name === 'v11_unlock' ? ok({ token }) : response), clock);
+    const session = await unlock(api);
+    clock.advance(13 * 60_000);
+    await assert.rejects(session.activity(), { code: response.error ? 'NETWORK' : 'RESPONSE' });
+    clock.advance(60_000);
+    assert.equal(session.valid(), false);
+  }
+});
+
+test('expired unlock response never exposes a session', async () => {
+  const clock = fakeClock();
+  const api = load(async (name) => {
+    if (name === 'v11_unlock') clock.advance(14 * 60_000);
+    return ok({ token });
+  }, clock);
+  await assert.rejects(unlock(api), { code: 'VAULT_LOCKED' });
 });

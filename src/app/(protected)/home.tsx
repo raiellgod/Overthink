@@ -1,3 +1,4 @@
+import { v11VaultEnabled } from '@/services/v11-vault.service';
 import { router, useFocusEffect } from 'expo-router';
 import * as ScreenCapture from 'expo-screen-capture';
 import { useCallback, useRef, useState } from 'react';
@@ -350,7 +351,11 @@ export default function HomePage() {
                     style={[styles.option, selected && styles.optionSelected]}
                   >
                     <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                      {option === 0 ? 'Somente ao sair' : option + ' min'}
+                      {option === 0
+                        ? v11VaultEnabled
+                          ? 'Sem temporizador local'
+                          : 'Somente ao sair'
+                        : option + ' min'}
                     </Text>
                   </Pressable>
                 );
@@ -359,6 +364,12 @@ export default function HomePage() {
             <Text style={styles.optionText}>
               Minimizar, apagar a tela e bloquear manualmente continuam protegendo o cofre.
             </Text>
+            {v11VaultEnabled && (
+              <Text style={styles.optionText}>
+                O servidor encerra a autorização após 15 minutos sem atividade informada ou 8 horas
+                no total. O aplicativo pode bloquear antes (14 min / 7h59) por segurança.
+              </Text>
+            )}
 
             <AuthButton
               label="Voltar ao cofre"

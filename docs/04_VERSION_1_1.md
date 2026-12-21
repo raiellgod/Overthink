@@ -111,7 +111,7 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
 | 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Concluída no DEV         |
 | 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Concluída                |
-| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Em andamento             |
+| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Concluída                |
 | 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
 | 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente                 |
 | 1.1.08 | Documentação, APK e release                             | 1 h        | Pendente                 |
@@ -226,3 +226,15 @@ Fase 1.1.05B: interface de recuperação e gerenciamento individual preparada. A
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.05C — sessões, expiração e bloqueio.
+
+Fase 1.1.05C: revisão do ciclo de autorização preparada. A configuração zero significa sem temporizador local configurável, não autorização ilimitada. Mantêm-se os tetos independentes do servidor (15 minutos sem atividade informada e 8 horas absolutas) e a margem preventiva do cliente (14 minutos e 7h59). Validações SQL e Android no DEV aprovadas.
+
+### Encerramento da fase 1.1.05C
+
+- SQL: 21/21 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 23/23 aprovados.
+- Sessões, expiração e bloqueios validados.
+- Produção preservada.
+- Fase 1.1.05 concluída funcionalmente.
+- Próxima etapa: 1.1.06.

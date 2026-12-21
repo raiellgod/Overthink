@@ -125,3 +125,23 @@ Execução local: `node --test scripts/test-v11-vault-client.cjs` (13 testes sim
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.05C — sessões, expiração e bloqueio.
+
+## 1.1.05C — Ciclo de vida de sessões
+
+A migration 0009 já implementa 15 minutos de inatividade informada e 8 horas absolutos. A migration 0010 usa os mesmos limites. Esta entrega não altera as RPCs: confirma o contrato com `supabase/tests/v11_session_lifecycle.sql` (21 testes transacionais no DEV ativo).
+
+O cliente mantém margens preventivas de 14 minutos e 7h59, medidos com relógio monotônico. Eventos de entrada são limitados a uma renovação a cada 30 segundos: uma renovação antiga na fila não será enviada, e uma resposta após a expiração não reabre a sessão. A opção zero de inatividade desativa apenas o temporizador local configurável.
+
+O layout encerra sincronamente a autorização local e invalida desbloqueios pendentes quando bloqueado. A perda de foco da aba, o background e a perda de foco Android encerram o acesso; não há renovação periódica sem atividade. Se a rede falhar em uma RPC, bloquear sem repetir a mutação automaticamente. Um texto já apresentado pode permanecer visível offline até o bloqueio local; não há monitoramento de conectividade em segundo plano. O fechamento remoto é best effort, sujeito aos limites do servidor. Uma escrita iniciada antes do bloqueio pode ser confirmada depois dele; não confundir revogação com cancelamento de transação.
+
+Testes simulados: `node --test scripts/test-v11-vault-client.cjs` (23/23). Validação SQL e Android reais aprovada.
+
+### Encerramento da fase 1.1.05C
+
+- SQL: 21/21 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 23/23 aprovados.
+- Sessões, expiração e bloqueios validados.
+- Produção preservada.
+- Fase 1.1.05 concluída funcionalmente.
+- Próxima etapa: 1.1.06.

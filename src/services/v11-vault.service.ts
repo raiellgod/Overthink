@@ -73,6 +73,21 @@ export const v11VaultEnabled =
 
 // Serialize RPCs across tabs, including late unlock and close requests.
 let tail: Promise<unknown> = Promise.resolve();
+let activeSession: VaultSession | null = null;
+let unlockGeneration = 0;
+
+// Monotonic elapsed time: changing the phone's date cannot extend authorization.
+const now = () => performance.now();
+const IDLE_MS = 14 * 60_000;
+const HARD_MS = (7 * 60 + 59) * 60_000;
+const ACTIVITY_INTERVAL_MS = 30_000;
+
+// Called synchronously at the parent security boundary, not just on React unmount.
+export function invalidateVaultSessions() {
+  unlockGeneration += 1;
+  activeSession?.close();
+  activeSession = null;
+}
 function enqueue<T>(operation: () => Promise<T>): Promise<T> {
   const result = tail.then(operation, operation);
   tail = result.then(
@@ -143,13 +158,13 @@ export class VaultSession {
     private token: string,
     start: number,
   ) {
-    this.idleUntil = start + 14 * 60_000;
-    this.hardUntil = start + 7 * 60 * 60_000 + 59 * 60_000;
+    this.idleUntil = start + IDLE_MS;
+    this.hardUntil = start + HARD_MS;
     this.lastActivity = start;
   }
 
   valid() {
-    return !this.closed && Date.now() < this.idleUntil && Date.now() < this.hardUntil;
+    return !this.closed && now() < this.idleUntil && now() < this.hardUntil;
   }
 
   private raw(action: Action | 'activity' | 'close', params: Params = {}) {
@@ -221,16 +236,22 @@ export class VaultSession {
   // Call only on actual foreground input, throttled. No background heartbeat.
   async activity() {
     if (!this.valid()) throw new VaultError('VAULT_LOCKED');
-    if (this.activityPending || Date.now() - this.lastActivity < 30_000) return;
+    const eventAt = now();
+    if (this.activityPending || eventAt - this.lastActivity < ACTIVITY_INTERVAL_MS) return;
     this.activityPending = true;
     try {
       await enqueue(async () => {
         if (!this.valid()) throw new VaultError('VAULT_LOCKED');
-        const start = Date.now();
-        await this.raw('activity');
-        if (this.closed) throw new VaultError('VAULT_LOCKED');
-        this.lastActivity = start;
-        this.idleUntil = Math.min(this.hardUntil, start + 14 * 60_000);
+        // Queued input is not a heartbeat. Never renew from an old event.
+        if (now() - eventAt > ACTIVITY_INTERVAL_MS) return;
+        const response = await this.raw('activity');
+        if (response.code !== 'ACTIVITY_RECORDED') throw new VaultError('RESPONSE');
+        if (!this.valid()) {
+          this.close();
+          throw new VaultError('VAULT_LOCKED');
+        }
+        this.lastActivity = eventAt;
+        this.idleUntil = Math.min(this.hardUntil, eventAt + IDLE_MS);
       });
     } finally {
       this.activityPending = false;
@@ -240,6 +261,7 @@ export class VaultSession {
   close() {
     if (this.closed) return;
     this.closed = true;
+    if (activeSession === this) activeSession = null;
     const token = this.token;
     this.token = '';
     // Closing is best effort; local access is already invalidated synchronously.
@@ -250,17 +272,23 @@ export class VaultSession {
 }
 
 export function unlockVault(area: VaultArea, pin: string, current: () => boolean) {
+  if (!current()) return Promise.reject(new VaultError('VAULT_LOCKED'));
+  // One locally valid authorization across areas, including overlapping unlocks.
+  invalidateVaultSessions();
+  const generation = unlockGeneration;
+  const isCurrent = () => generation === unlockGeneration && current();
   return enqueue(async () => {
-    if (!current()) throw new VaultError('VAULT_LOCKED');
-    const start = Date.now();
+    if (!isCurrent()) throw new VaultError('VAULT_LOCKED');
+    const start = now();
     const r = await call('v11_unlock', { p_area: area, p_pin: pin });
     if (typeof r.token !== 'string' || !/^[a-f0-9]{64}$/.test(r.token))
       throw new VaultError('RESPONSE');
     const session = new VaultSession(area, r.token, start);
-    if (!current()) {
+    if (!isCurrent() || !session.valid()) {
       session.close();
       throw new VaultError('VAULT_LOCKED');
     }
+    activeSession = session;
     return session;
   });
 }

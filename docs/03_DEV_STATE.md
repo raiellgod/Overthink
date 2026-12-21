@@ -718,3 +718,26 @@ Próxima etapa planejada: 1.1.05C — revisão das sessões, expiração e bloqu
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.05C — sessões, expiração e bloqueio.
+
+### Fase 1.1.05C — Sessões, expiração e bloqueio
+
+Estado: implementação concluída e validada no DEV.
+
+- O limite local de segurança do cofre 1.1 permanece em 14 minutos sem atividade e 7h59 de duração absoluta, abaixo dos limites do servidor de 15 minutos e 8 horas. O temporizador configurável pode bloquear antes; zero desativa apenas este temporizador local.
+- Configurações explicitam os limites, sem alterar o comportamento da interface legada.
+- Relógio monotônico para expiração no cliente; atividade real é limitada a um envio a cada 30 segundos. Eventos antigos na fila ou respostas posteriores à expiração não renovam a autorização.
+- Bloqueio do layout invalida sincronamente a sessão e desbloqueios pendentes; perda de foco da aba encerra a autorização; abertura de outra aba revoga a sessão local anterior inclusive se falhar. No Android, perder foco do aplicativo também bloqueia (por exemplo, painel de notificações).
+- Falhas de RPC bloqueiam o cofre; uma operação enviada antes do bloqueio pode já ter sido confirmada pelo servidor. Encerramento remoto é best effort sem rede, com expiração server-side como limite. Sem heartbeat artificial ou detecção contínua de conectividade.
+- Sem alteração nas migrations, dados, dependências ou produção. Suite nova de validação transacional do ciclo de sessão no DEV ativo: 21 verificações. Testes simulados do cliente: 23/23 aprovados.
+
+Próxima etapa após aprovação: 1.1.06 — busca, favoritos, ordenação e organização.
+
+### Encerramento da fase 1.1.05C
+
+- SQL: 21/21 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 23/23 aprovados.
+- Sessões, expiração e bloqueios validados.
+- Produção preservada.
+- Fase 1.1.05 concluída funcionalmente.
+- Próxima etapa: 1.1.06.

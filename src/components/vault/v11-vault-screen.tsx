@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ArrowLeft, FileText, Folder, FolderPlus, LockKeyhole, Plus } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -269,22 +269,27 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     }
   }, []);
 
-  useEffect(() => {
-    alive.current = true;
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') lock();
-    });
-    const interval = setInterval(() => {
-      const session = sessionRef.current;
-      if (session && !session.valid()) lock('A sessão expirou. Desbloqueie novamente.');
-    }, 1000);
-    return () => {
-      alive.current = false;
-      sub.remove();
-      clearInterval(interval);
+  useFocusEffect(
+    useCallback(() => {
+      alive.current = true;
+      // Also clear any prior render state if this screen is retained by navigation.
       lock();
-    };
-  }, [lock]);
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state !== 'active') lock();
+      });
+      const interval = setInterval(() => {
+        const session = sessionRef.current;
+        if (session && !session.valid()) lock('A sessão expirou. Desbloqueie novamente.');
+      }, 1000);
+      return () => {
+        // Blur invalidates the session even before an unmount is committed.
+        alive.current = false;
+        lock();
+        sub.remove();
+        clearInterval(interval);
+      };
+    }, [lock]),
+  );
 
   function current(session: VaultSession) {
     return alive.current && sessionRef.current === session && AppState.currentState === 'active';

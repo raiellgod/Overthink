@@ -20,6 +20,7 @@ import {
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 import { privacyService } from '@/services/privacy.service';
+import { invalidateVaultSessions } from '@/services/v11-vault.service';
 
 type VaultStatus = 'loading' | 'ready' | 'locked' | 'error';
 
@@ -51,6 +52,7 @@ export default function VaultLayout() {
       locked.current = true;
       generation.current += 1;
       ready.current = false;
+      invalidateVaultSessions();
 
       setLockReason(reason);
 
@@ -71,7 +73,7 @@ export default function VaultLayout() {
       return;
     }
 
-    const now = Date.now();
+    const now = performance.now();
 
     // An overdue callback must not be able to renew an expired session.
     if (deadline.current !== null && now >= deadline.current) {
@@ -169,12 +171,18 @@ export default function VaultLayout() {
         }
       });
 
+      // Android may blur when the notification shade opens without changing AppState.
+      const blurSubscription =
+        Platform.OS === 'android'
+          ? AppState.addEventListener('blur', () => lock('Perda de foco do aplicativo'))
+          : null;
       void checkSecurity();
 
       return () => {
         focused.current = false;
 
         appStateSubscription.remove();
+        blurSubscription?.remove();
 
         lock('Perda de foco da navegação');
       };
