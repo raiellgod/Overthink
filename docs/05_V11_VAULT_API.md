@@ -80,3 +80,31 @@ JWTs reais, testes concorrentes multi-dispositivo e Android.
 - Favoritos editáveis, busca, cópia e transferência entre áreas na fase
   1.1.06; paginação e limites de listagem a revisar antes da publicação.
 - A assinatura visual será implementada na fase 1.1.04C.
+
+## 1.1.05A — Gestão e recuperação de PIN individual
+
+A migration 0010 acrescenta
+`v11_manage_entry_pin(p_area, p_token, p_id, p_action, p_expected, p_universal_pin, p_new_pin)`.
+
+- `set_pin`: adicionar ou redefinir o PIN individual de seis dígitos. Retorna `PIN_SET` e `updated_at`; oculta a prévia.
+- `remove_pin`: retornar à proteção universal de um registro individual. Retorna `PIN_REMOVED` e `updated_at`; mantém a preferência de prévia.
+- `delete`: excluir um registro protegido individualmente. Retorna `ENTRY_DELETED`. A interface deverá exigir confirmação explícita, separada da recuperação.
+- A sessão da mesma conta, dispositivo e área precisa estar válida. O PIN universal atual é exigido em cada operação, com o mesmo limite de tentativas do desbloqueio.
+- A RPC não fornece conteúdo, hash, token ou autorização de leitura individual. Não renova a sessão; invalida autorizações individuais antigas após mudança de proteção.
+- Uma versão ausente ou desatualizada retorna `VERSION_CONFLICT`. A interface deve recarregar a lista e não repetir automaticamente a exclusão.
+- A interface deve apagar PINs transitórios e fechar qualquer conteúdo aberto após uma tentativa de recuperação; nunca ler automaticamente como efeito da RPC.
+
+Aplicar 0010 somente no DEV. Executar integralmente
+`supabase/tests/v11_pin_recovery.sql` no DEV já ativo (27 testes, com rollback).
+Não repetir os ensaios anteriores que pressupõem o modelo inativo.
+A integração Android fica para a próxima entrega.
+
+### Encerramento da fase 1.1.05A
+
+- SQL: 27/27 aprovados.
+- Android: 4/4 aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Migration 0010 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05B — interface de recuperação individual.

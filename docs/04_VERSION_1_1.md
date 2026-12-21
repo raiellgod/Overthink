@@ -111,7 +111,7 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
 | 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Concluída no DEV         |
 | 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Concluída                |
-| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente                 |
+| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Em andamento             |
 | 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
 | 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente                 |
 | 1.1.08 | Documentação, APK e release                             | 1 h        | Pendente                 |
@@ -203,3 +203,15 @@ Fase 1.1.04C concluída: Android 6/6 aprovado. Próxima fase: 1.1.05.
 - Privacidade e navegação preservadas.
 - Fase 1.1.04 concluída funcionalmente.
 - Próxima fase: 1.1.05 — sessões e recuperação individual.
+
+Fase 1.1.05A: RPC de gestão e recuperação individual preparada; validação SQL no DEV aprovada. A interface, os ajustes finais de sessão e a produção ainda não foram alterados.
+
+### Encerramento da fase 1.1.05A
+
+- SQL: 27/27 aprovados.
+- Android: 4/4 aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Migration 0010 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05B — interface de recuperação individual.

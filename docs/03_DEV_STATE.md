@@ -672,3 +672,27 @@ Estado: opção A aprovada pelo criador; implementação concluída, Android 6/6
 - Privacidade e navegação preservadas.
 - Fase 1.1.04 concluída funcionalmente.
 - Próxima fase: 1.1.05 — sessões e recuperação individual.
+
+### Fase 1.1.05A — Recuperação individual no servidor
+
+Estado: implementação concluída e validada no DEV.
+
+- Migration 0010 adiciona a RPC de gestão do PIN individual, sem ativar novamente o armazenamento ou alterar a interface.
+- Permite adicionar/redefinir PIN individual, retornar ao PIN universal ou excluir explicitamente um registro com proteção individual.
+- Exige sessão válida da área, PIN universal atual a cada operação e versão esperada do registro. Aproveita o rate limiting existente.
+- Redefinir/definir PIN oculta a prévia. Remover PIN conserva a preferência de prévia.
+- A operação não devolve conteúdo nem autoriza a sua leitura; revoga autorizações individuais antigas após a alteração.
+- Executar 27 testes transacionais de recuperação exclusivamente no DEV já ativo. Não executar novamente o ensaio de ativação da migration 0009.
+- Próxima entrega planejada: 1.1.05B — interface de recuperação e gestão do PIN; depois, revisão do ciclo de vida das sessões.
+
+Não aplicar em produção nesta etapa.
+
+### Encerramento da fase 1.1.05A
+
+- SQL: 27/27 aprovados.
+- Android: 4/4 aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Migration 0010 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05B — interface de recuperação individual.
