@@ -1,3 +1,5 @@
+import { V11VaultScreen } from '@/components/vault/v11-vault-screen';
+import { v11VaultEnabled } from '@/services/v11-vault.service';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -664,7 +666,12 @@ export default function ThoughtsPage() {
   const focused = useIsFocused();
   const { user } = useAuth();
 
-  return focused && user ? <ThoughtsContent key={user.id} accountId={user.id} /> : null;
+  if (!focused || !user) return null;
+  return v11VaultEnabled ? (
+    <V11VaultScreen key={user.id} accountId={user.id} area="thoughts" />
+  ) : (
+    <ThoughtsContent key={user.id} accountId={user.id} />
+  );
 }
 
 const styles = StyleSheet.create({

@@ -1,0 +1,849 @@
+import { router } from 'expo-router';
+import { ArrowLeft, FileText, Folder, FolderPlus, LockKeyhole, Plus } from 'lucide-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AppState,
+  BackHandler,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
+
+import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
+import { RecordDraftGate } from '@/components/drafts/record-draft-gate';
+import { ActivityTextInput } from '@/components/ui/activity-text-input';
+import { PinPrompt } from '@/components/ui/protected-ui';
+import { colors } from '@/constants/colors';
+import { theme } from '@/constants/theme';
+import { VaultActivityContext, useVaultActivity } from '@/contexts/vault-activity';
+import { recordDraftStorage, type RecordDraftValues } from '@/services/draft-storage.service';
+import {
+  unlockVault,
+  VaultError,
+  type VaultArea,
+  type VaultEntry,
+  type VaultFolder,
+  type VaultListing,
+  type OpenEntry,
+  type VaultSession,
+} from '@/services/v11-vault.service';
+
+type Screen =
+  | { kind: 'locked' }
+  | { kind: 'list' }
+  | { kind: 'pin'; item: VaultEntry }
+  | { kind: 'read'; item: OpenEntry }
+  | { kind: 'entry-form'; item?: OpenEntry; folder: string | null }
+  | { kind: 'folder-form'; item?: VaultFolder }
+  | { kind: 'folder-delete'; item: VaultFolder }
+  | { kind: 'entry-delete'; item: OpenEntry }
+  | { kind: 'move'; item: OpenEntry };
+
+const empty: VaultListing = { folders: [], entries: [] };
+const emptyValues: RecordDraftValues = { name: '', description: '', content: '' };
+
+function errorMessage(error: unknown) {
+  return error instanceof VaultError ? error.message : 'Não foi possível concluir a operação.';
+}
+function mustLock(error: unknown) {
+  return (
+    error instanceof VaultError &&
+    ['VAULT_LOCKED', 'AUTH_REQUIRED', 'NETWORK', 'RESPONSE'].includes(error.code)
+  );
+}
+
+type EditorProps = {
+  kind: 'folder' | 'entry';
+  edit: boolean;
+  noun: string;
+  initial: RecordDraftValues;
+  status: string;
+  error: string;
+  busy: boolean;
+  onChange: (values: RecordDraftValues) => void;
+  onDiscard: () => void;
+  onSave: (values: RecordDraftValues, pin: string | null) => void;
+  onCancel: () => void;
+};
+
+function VaultEditor({
+  kind,
+  edit,
+  noun,
+  initial,
+  status,
+  error,
+  busy,
+  onChange,
+  onDiscard,
+  onSave,
+  onCancel,
+}: EditorProps) {
+  const [values, setValues] = useState(initial);
+  const [pin, setPin] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [discarding, setDiscarding] = useState(false);
+  const individual = values.name === 'individual';
+  const hidden = values.description === 'hidden';
+
+  function change(next: RecordDraftValues) {
+    setValues(next);
+    onChange(next);
+  }
+
+  const valid =
+    kind === 'folder'
+      ? values.name.trim().length > 0 && values.name.length <= 255
+      : values.content.trim().length > 0 &&
+        (edit || !individual || (/^\d{6}$/.test(pin) && pin === confirm));
+
+  return (
+    <AuthScreen>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {kind === 'folder'
+          ? edit
+            ? 'Renomear pasta'
+            : 'Nova pasta'
+          : edit
+            ? 'Editar ' + noun
+            : 'Novo ' + noun}
+      </Text>
+      {kind === 'folder' ? (
+        <AuthInput
+          label="Nome da pasta"
+          value={values.name}
+          maxLength={255}
+          editable={!busy}
+          onChangeText={(name) => change({ ...values, name })}
+        />
+      ) : (
+        <>
+          <ActivityTextInput
+            accessibilityLabel="Conteúdo"
+            multiline
+            style={styles.input}
+            placeholder="Escreva aqui..."
+            placeholderTextColor={colors.muted}
+            value={values.content}
+            editable={!busy}
+            autoCorrect={false}
+            autoComplete="off"
+            onChangeText={(content) => change({ ...values, content })}
+          />
+          {!edit && (
+            <>
+              <View style={styles.toggle}>
+                <Text style={styles.label}>PIN individual</Text>
+                <Switch
+                  accessibilityLabel="Usar PIN individual"
+                  value={individual}
+                  disabled={busy}
+                  onValueChange={(enabled) => {
+                    setPin('');
+                    setConfirm('');
+                    change({
+                      ...values,
+                      name: enabled ? 'individual' : '',
+                      description: enabled ? 'hidden' : values.description,
+                    });
+                  }}
+                />
+              </View>
+              {individual && (
+                <>
+                  <AuthInput
+                    label="Novo PIN individual"
+                    value={pin}
+                    secureTextEntry
+                    keyboardType="number-pad"
+                    maxLength={6}
+                    autoComplete="off"
+                    contextMenuHidden
+                    importantForAutofill="no"
+                    editable={!busy}
+                    onChangeText={(v) => setPin(v.replace(/\D/g, '').slice(0, 6))}
+                  />
+                  <AuthInput
+                    label="Confirmar PIN individual"
+                    value={confirm}
+                    secureTextEntry
+                    keyboardType="number-pad"
+                    maxLength={6}
+                    autoComplete="off"
+                    contextMenuHidden
+                    importantForAutofill="no"
+                    editable={!busy}
+                    onChangeText={(v) => setConfirm(v.replace(/\D/g, '').slice(0, 6))}
+                  />
+                  {confirm.length === 6 && pin !== confirm && (
+                    <AuthMessage error message="Os PINs não coincidem." />
+                  )}
+                </>
+              )}
+            </>
+          )}
+          <View style={styles.toggle}>
+            <Text style={styles.label}>Ocultar prévia</Text>
+            <Switch
+              accessibilityLabel="Ocultar prévia deste texto"
+              value={hidden}
+              disabled={busy}
+              onValueChange={(enabled) =>
+                change({ ...values, description: enabled ? 'hidden' : '' })
+              }
+            />
+          </View>
+          {!hidden && (
+            <Text style={styles.muted}>
+              O início do texto ficará visível após desbloquear a aba.
+            </Text>
+          )}
+        </>
+      )}
+      <AuthMessage message={status} />
+      <AuthMessage error message={error} />
+      <AuthButton
+        label="Salvar"
+        loading={busy}
+        disabled={!valid}
+        onPress={() => onSave(values, kind === 'entry' && !edit && individual ? pin : null)}
+      />
+      <AuthButton label="Voltar" secondary disabled={busy} onPress={onCancel} />
+      {discarding ? (
+        <AuthButton
+          label="Confirmar descarte do rascunho"
+          secondary
+          disabled={busy}
+          onPress={onDiscard}
+        />
+      ) : (
+        <AuthButton
+          label="Descartar rascunho"
+          secondary
+          disabled={busy}
+          onPress={() => setDiscarding(true)}
+        />
+      )}
+    </AuthScreen>
+  );
+}
+
+export function V11VaultScreen({ accountId, area }: { accountId: string; area: VaultArea }) {
+  const parentActivity = useVaultActivity();
+  const noun = area === 'thoughts' ? 'pensamento' : 'texto de projeto';
+  const title = area === 'thoughts' ? 'Pensamentos' : 'Projetos';
+  const [screen, setScreen] = useState<Screen>({ kind: 'locked' });
+  const [listing, setListing] = useState<VaultListing>(empty);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const alive = useRef(false);
+  const sessionRef = useRef<VaultSession | null>(null);
+  const working = useRef(false);
+  const generation = useRef(0);
+
+  const lock = useCallback((message = '') => {
+    generation.current += 1;
+    const old = sessionRef.current;
+    sessionRef.current = null;
+    old?.close();
+    working.current = false;
+    if (alive.current) {
+      setScreen({ kind: 'locked' });
+      setListing(empty);
+      setSelected(null);
+      setError(message);
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    alive.current = true;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') lock();
+    });
+    const interval = setInterval(() => {
+      const session = sessionRef.current;
+      if (session && !session.valid()) lock('A sessão expirou. Desbloqueie novamente.');
+    }, 1000);
+    return () => {
+      alive.current = false;
+      sub.remove();
+      clearInterval(interval);
+      lock();
+    };
+  }, [lock]);
+
+  function current(session: VaultSession) {
+    return alive.current && sessionRef.current === session && AppState.currentState === 'active';
+  }
+
+  const activity = useCallback(() => {
+    parentActivity();
+    const session = sessionRef.current;
+    if (!session || !alive.current || AppState.currentState !== 'active') return;
+    void session.activity().catch(() => {
+      if (sessionRef.current === session && alive.current)
+        lock('Sessão encerrada. Desbloqueie novamente.');
+    });
+  }, [parentActivity, lock]);
+
+  async function unlock(pin: string) {
+    const revision = generation.current;
+    const stillCurrent = () =>
+      alive.current && generation.current === revision && AppState.currentState === 'active';
+    const session = await unlockVault(area, pin, stillCurrent);
+    if (!stillCurrent()) {
+      session.close();
+      throw new VaultError('VAULT_LOCKED');
+    }
+    sessionRef.current = session;
+    try {
+      const data = await session.list();
+      if (!current(session)) throw new VaultError('VAULT_LOCKED');
+      return data;
+    } catch (e) {
+      session.close();
+      if (sessionRef.current === session) sessionRef.current = null;
+      throw e;
+    }
+  }
+
+  async function run<T>(
+    operation: (session: VaultSession) => Promise<T>,
+    success: (result: T) => void,
+  ) {
+    const session = sessionRef.current;
+    if (!session || !session.valid()) {
+      lock('Sessão encerrada. Desbloqueie novamente.');
+      return;
+    }
+    if (!alive.current || working.current || AppState.currentState !== 'active') return;
+    working.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const result = await operation(session);
+      if (current(session) && session.valid()) success(result);
+    } catch (e) {
+      if (!current(session)) return;
+      if (mustLock(e)) lock('Sessão encerrada. Seus rascunhos locais não foram descartados.');
+      else setError(errorMessage(e));
+    } finally {
+      if (current(session)) {
+        working.current = false;
+        setBusy(false);
+      }
+    }
+  }
+
+  function refresh(message = '') {
+    void run(
+      (s) => s.list(),
+      (data) => {
+        setListing(data);
+        setScreen({ kind: 'list' });
+        setError(message);
+      },
+    );
+  }
+
+  function back() {
+    if (busy) return;
+    if (screen.kind === 'list') {
+      if (selected !== null) setSelected(null);
+      else lock();
+    } else if (screen.kind === 'locked') {
+      router.replace('/home');
+    } else {
+      refresh();
+    }
+  }
+
+  useEffect(() => {
+    // Android hardware back follows the same safe path as the visible controls.
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (busy) return true;
+      if (screen.kind === 'locked') return false;
+      if (screen.kind === 'list' && selected === null) {
+        lock();
+        return true;
+      }
+      if (screen.kind === 'list') {
+        setSelected(null);
+        return true;
+      }
+      // Do not keep a full record visible after leaving the editor.
+      lock();
+      return true;
+    });
+    return () => sub.remove();
+  }, [busy, screen.kind, selected, lock]);
+
+  function save(slot: string, operation: (session: VaultSession) => Promise<unknown>) {
+    void run(
+      async (session) => {
+        const cleaned = await recordDraftStorage.saveConfirmed(accountId, slot, () =>
+          operation(session),
+        );
+        try {
+          const listing = await session.list();
+          return { listing, cleaned };
+        } catch {
+          // The write was confirmed even if refresh fails. Don't encourage a duplicate submission.
+          return { listing: null, cleaned };
+        }
+      },
+      (result) => {
+        if (!result.listing) {
+          lock('Registro salvo. Desbloqueie para atualizar a lista.');
+          return;
+        }
+        setListing(result.listing);
+        setScreen({ kind: 'list' });
+        if (!result.cleaned)
+          setError('Registro salvo, mas o rascunho local não pôde ser removido.');
+      },
+    );
+  }
+
+  let body;
+  if (screen.kind === 'locked') {
+    body = (
+      <View style={styles.flex}>
+        {!!error && (
+          <View style={styles.pad}>
+            <AuthMessage error message={error} />
+          </View>
+        )}
+        <PinPrompt
+          title={'Desbloquear ' + title}
+          description="Informe seu PIN universal. A outra aba será bloqueada."
+          onVerify={unlock}
+          onSuccess={(data) => {
+            const session = sessionRef.current;
+            if (session && current(session) && session.valid()) {
+              setListing(data);
+              setScreen({ kind: 'list' });
+              setError('');
+            }
+          }}
+          onCancel={() => router.replace('/home')}
+        />
+      </View>
+    );
+  } else if (screen.kind === 'pin') {
+    const id = screen.item.id;
+    body = (
+      <PinPrompt
+        title="Desbloquear texto"
+        description="Informe o PIN individual deste registro."
+        onVerify={async (pin) => {
+          const session = sessionRef.current;
+          if (!session) throw new VaultError('VAULT_LOCKED');
+          try {
+            return await session.open(id, pin);
+          } catch (e) {
+            if (mustLock(e)) lock('Sessão encerrada.');
+            throw e;
+          }
+        }}
+        onSuccess={(item) => {
+          const session = sessionRef.current;
+          if (session && current(session) && session.valid()) setScreen({ kind: 'read', item });
+        }}
+        onCancel={() => refresh()}
+      />
+    );
+  } else if (screen.kind === 'entry-form' || screen.kind === 'folder-form') {
+    const isFolder = screen.kind === 'folder-form';
+    const item = screen.item;
+    const destination = screen.kind === 'entry-form' ? screen.folder : null;
+    const slot =
+      'v11.' +
+      area +
+      '.' +
+      (isFolder ? 'folder.' : 'entry.') +
+      (item ? 'edit.' + item.id : isFolder ? 'new' : 'new.' + (destination ?? 'root'));
+    const serverValues = item
+      ? 'content' in item
+        ? {
+            name: item.individual ? 'individual' : '',
+            description: item.preview_hidden ? 'hidden' : '',
+            content: item.content,
+          }
+        : { ...emptyValues, name: item.name }
+      : emptyValues;
+    body = (
+      <RecordDraftGate
+        key={slot}
+        accountId={accountId}
+        slot={slot}
+        baseVersion={item?.updated_at ?? null}
+        serverValues={serverValues}
+        onCancel={() => refresh()}
+      >
+        {(draft) => (
+          <VaultEditor
+            kind={isFolder ? 'folder' : 'entry'}
+            edit={!!item}
+            noun={noun}
+            initial={draft.initialValues}
+            status={draft.status}
+            error={error || draft.error}
+            busy={busy || draft.busy}
+            onChange={draft.onChange}
+            onDiscard={draft.onDiscard}
+            onCancel={() => refresh()}
+            onSave={(values, pin) =>
+              save(slot, (s) => {
+                if (isFolder)
+                  return item
+                    ? s.request('rename_folder', {
+                        p_id: item.id,
+                        p_text: values.name,
+                        p_expected: item.updated_at,
+                      })
+                    : s.request('create_folder', { p_text: values.name });
+                return item
+                  ? s.request('update_entry', {
+                      p_id: item.id,
+                      p_text: values.content,
+                      p_expected: item.updated_at,
+                      p_hidden: values.description === 'hidden',
+                    })
+                  : s.request('create_entry', {
+                      p_text: values.content,
+                      p_folder: destination,
+                      p_pin: pin ?? undefined,
+                      p_hidden: values.description === 'hidden',
+                    });
+              })
+            }
+          />
+        )}
+      </RecordDraftGate>
+    );
+  } else if (screen.kind === 'read') {
+    const item = screen.item;
+    body = (
+      <AuthScreen>
+        <Text style={styles.heading}>{area === 'thoughts' ? 'Pensamento' : 'Ideia'}</Text>
+        <Text selectable={false} style={styles.content}>
+          {item.content}
+        </Text>
+        <AuthMessage error message={error} />
+        <AuthButton
+          label="Editar"
+          disabled={busy}
+          onPress={() => setScreen({ kind: 'entry-form', item, folder: item.folder_id })}
+        />
+        <AuthButton
+          label="Mover para pasta"
+          secondary
+          disabled={busy}
+          onPress={() => setScreen({ kind: 'move', item })}
+        />
+        <AuthButton
+          label="Excluir texto"
+          secondary
+          disabled={busy}
+          onPress={() => setScreen({ kind: 'entry-delete', item })}
+        />
+        <AuthButton label="Voltar" secondary disabled={busy} onPress={() => refresh()} />
+      </AuthScreen>
+    );
+  } else if (
+    screen.kind === 'entry-delete' ||
+    screen.kind === 'folder-delete' ||
+    screen.kind === 'move'
+  ) {
+    const item = screen.item;
+    const move = screen.kind === 'move';
+    const folderDelete = screen.kind === 'folder-delete';
+    function mutate(destination: string | null = null) {
+      void run(
+        async (s) => {
+          await s.request(move ? 'move_entry' : folderDelete ? 'delete_folder' : 'delete_entry', {
+            p_id: item.id,
+            p_expected: item.updated_at,
+            ...(move ? { p_folder: destination } : {}),
+          });
+          try {
+            return await s.list();
+          } catch {
+            return null;
+          }
+        },
+        (data) => {
+          if (!data) {
+            lock('Operação confirmada. Desbloqueie para atualizar a lista.');
+            return;
+          }
+          setListing(data);
+          setScreen({ kind: 'list' });
+          if (folderDelete) setSelected(null);
+        },
+      );
+    }
+    body = (
+      <AuthScreen>
+        <Text style={styles.heading}>
+          {move ? 'Mover texto' : folderDelete ? 'Excluir pasta?' : 'Excluir texto?'}
+        </Text>
+        {!move && (
+          <Text style={styles.muted}>
+            {folderDelete
+              ? 'Os textos serão mantidos como avulsos. Apenas a pasta será excluída.'
+              : 'Esta ação excluirá o texto do servidor.'}
+          </Text>
+        )}
+        {move ? (
+          <>
+            <AuthButton label="Sem pasta" secondary disabled={busy} onPress={() => mutate(null)} />
+            {listing.folders.map((f) => (
+              <AuthButton
+                key={f.id}
+                label={f.name}
+                secondary
+                disabled={busy}
+                onPress={() => mutate(f.id)}
+              />
+            ))}
+          </>
+        ) : (
+          <AuthButton label="Confirmar exclusão" loading={busy} onPress={() => mutate()} />
+        )}
+        <AuthMessage error message={error} />
+        <AuthButton label="Cancelar" secondary disabled={busy} onPress={() => refresh()} />
+      </AuthScreen>
+    );
+  } else {
+    const selectedFolder = listing.folders.find((f) => f.id === selected);
+    const rows = listing.entries.filter((entry) => entry.folder_id === selected);
+    function open(item: VaultEntry) {
+      if (item.individual) setScreen({ kind: 'pin', item });
+      else
+        void run(
+          (s) => s.open(item.id),
+          (value) => setScreen({ kind: 'read', item: value }),
+        );
+    }
+    body = (
+      <FlatList
+        style={styles.flex}
+        contentContainerStyle={styles.list}
+        data={rows}
+        keyExtractor={(item) => item.id}
+        onScrollBeginDrag={activity}
+        refreshing={busy}
+        onRefresh={() => refresh()}
+        ListHeaderComponent={
+          <View style={styles.section}>
+            <View style={styles.row}>
+              {selected !== null && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar às pastas"
+                  style={styles.iconButton}
+                  disabled={busy}
+                  onPress={back}
+                >
+                  <ArrowLeft color={colors.accent} />
+                </Pressable>
+              )}
+              <Text accessibilityRole="header" style={[styles.heading, styles.flex]}>
+                {selectedFolder?.name ?? title}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Bloquear aba"
+                style={styles.iconButton}
+                onPress={() => lock()}
+              >
+                <LockKeyhole color={colors.accent} />
+              </Pressable>
+            </View>
+            <AuthMessage error message={error} />
+            {selected === null ? (
+              <>
+                <View style={styles.row}>
+                  <Text style={[styles.label, styles.flex]}>Pastas</Text>
+                  <Pressable
+                    style={styles.iconButton}
+                    accessibilityRole="button"
+                    accessibilityLabel="Criar pasta"
+                    disabled={busy}
+                    onPress={() => setScreen({ kind: 'folder-form' })}
+                  >
+                    <FolderPlus color={colors.accent} />
+                  </Pressable>
+                </View>
+                {listing.folders.length === 0 && (
+                  <Text style={styles.muted}>Nenhuma pasta ainda.</Text>
+                )}
+                <View style={styles.grid}>
+                  {listing.folders.map((f) => (
+                    <Pressable
+                      key={f.id}
+                      style={styles.folder}
+                      accessibilityRole="button"
+                      accessibilityLabel={'Abrir pasta ' + f.name}
+                      disabled={busy}
+                      onPress={() => setSelected(f.id)}
+                    >
+                      <Folder color={colors.accent} size={26} />
+                      <Text style={styles.label}>{f.name}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </>
+            ) : (
+              selectedFolder && (
+                <>
+                  <AuthButton
+                    label="Ver nome / renomear"
+                    secondary
+                    disabled={busy}
+                    onPress={() =>
+                      void run(
+                        (s) => s.showFolder(selectedFolder.id),
+                        (item) => setScreen({ kind: 'folder-form', item }),
+                      )
+                    }
+                  />
+                  <AuthButton
+                    label="Excluir pasta"
+                    secondary
+                    disabled={busy}
+                    onPress={() => setScreen({ kind: 'folder-delete', item: selectedFolder })}
+                  />
+                </>
+              )
+            )}
+            <View style={styles.row}>
+              <Text style={[styles.label, styles.flex]}>
+                {selected === null ? 'Textos avulsos' : 'Textos da pasta'}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={'Criar ' + noun}
+                style={styles.addButton}
+                disabled={busy}
+                onPress={() => setScreen({ kind: 'entry-form', folder: selected })}
+              >
+                <Plus color={colors.background} />
+              </Pressable>
+            </View>
+            {rows.length === 0 && (
+              <Text style={styles.muted}>Nenhum texto aqui. Use o botão + para começar.</Text>
+            )}
+          </View>
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            style={styles.entry}
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => open(item)}
+          >
+            <FileText color={colors.accent} size={22} />
+            <View style={styles.flex}>
+              <Text numberOfLines={2} style={styles.label}>
+                {item.preview ?? 'Prévia oculta'}
+              </Text>
+              <Text style={styles.muted}>
+                {new Date(item.updated_at).toLocaleDateString('pt-BR')} ·{' '}
+                {listing.folders.find((f) => f.id === item.folder_id)?.name ?? 'Avulso'}
+              </Text>
+            </View>
+            {item.individual && <LockKeyhole color={colors.muted} size={18} />}
+          </Pressable>
+        )}
+      />
+    );
+  }
+
+  return (
+    <VaultActivityContext.Provider value={activity}>
+      <View style={styles.container} onTouchStart={activity} onTouchMove={activity}>
+        {body}
+      </View>
+    </VaultActivityContext.Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  pad: { paddingHorizontal: theme.spacing.lg },
+  list: { padding: theme.spacing.lg, paddingBottom: theme.spacing.xxl, gap: theme.spacing.sm },
+  section: { gap: theme.spacing.md, marginBottom: theme.spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+  folder: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    gap: theme.spacing.sm,
+    padding: theme.spacing.md,
+    minHeight: 88,
+    backgroundColor: colors.surface,
+    borderRadius: theme.radius.lg,
+  },
+  heading: { color: colors.text, fontFamily: theme.fonts.bold, fontSize: theme.typography.title },
+  label: { color: colors.text, fontFamily: theme.fonts.semibold, fontSize: theme.typography.label },
+  muted: { color: colors.muted, fontFamily: theme.fonts.regular, fontSize: 13, lineHeight: 20 },
+  entry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    backgroundColor: colors.surface,
+    minHeight: 76,
+  },
+  iconButton: {
+    width: theme.touchTarget,
+    height: theme.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: theme.radius.md,
+  },
+  addButton: {
+    width: theme.touchTarget,
+    height: theme.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+    borderRadius: theme.radius.md,
+  },
+  input: {
+    minHeight: 180,
+    textAlignVertical: 'top',
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontFamily: theme.fonts.regular,
+    fontSize: 16,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+  },
+  content: {
+    backgroundColor: colors.surface,
+    color: colors.text,
+    padding: theme.spacing.lg,
+    borderRadius: theme.radius.lg,
+    fontFamily: theme.fonts.regular,
+    fontSize: 16,
+    lineHeight: 26,
+  },
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing.md,
+  },
+});

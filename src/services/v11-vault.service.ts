@@ -1,0 +1,231 @@
+import { supabase } from '@/lib/supabase';
+import { PrivacyError } from '@/services/privacy.service';
+
+export type VaultArea = 'thoughts' | 'projects';
+
+export type VaultFolder = {
+  id: string;
+  name: string;
+  updated_at: string;
+};
+
+export type VaultEntry = {
+  id: string;
+  folder_id: string | null;
+  preview: string | null;
+  preview_hidden: boolean;
+  individual: boolean;
+  updated_at: string;
+};
+
+export type OpenEntry = Omit<VaultEntry, 'preview'> & { content: string };
+export type VaultListing = { folders: VaultFolder[]; entries: VaultEntry[] };
+
+type Params = {
+  p_id?: string;
+  p_folder?: string | null;
+  p_text?: string;
+  p_expected?: string;
+  p_pin?: string;
+  p_hidden?: boolean;
+};
+
+type Action =
+  | 'list'
+  | 'close_item'
+  | 'show_folder'
+  | 'open_entry'
+  | 'create_folder'
+  | 'rename_folder'
+  | 'delete_folder'
+  | 'create_entry'
+  | 'update_entry'
+  | 'move_entry'
+  | 'delete_entry';
+
+const messages: Record<string, string> = {
+  INVALID_PIN: 'PIN incorreto.',
+  PIN_BLOCKED: 'Muitas tentativas. Aguarde antes de tentar novamente.',
+  INVALID_PIN_FORMAT: 'Informe um PIN de seis dígitos.',
+  INDIVIDUAL_PIN_REQUIRED: 'Desbloqueie o registro com o PIN individual.',
+  VERSION_CONFLICT: 'O registro mudou. Volte e abra novamente para comparar seu rascunho.',
+  V11_NOT_ACTIVE: 'O novo cofre ainda não foi ativado neste ambiente.',
+  INVALID_NAME: 'Informe um nome de até 255 caracteres.',
+  EMPTY_CONTENT: 'Informe um texto.',
+  NOT_FOUND: 'Registro indisponível.',
+};
+
+export class VaultError extends PrivacyError {
+  constructor(public readonly code: string) {
+    super(
+      messages[code] ??
+        'Não foi possível concluir a operação. Desbloqueie novamente se necessário.',
+    );
+  }
+}
+
+export const v11VaultEnabled =
+  process.env.EXPO_PUBLIC_V11_VAULT_ENABLED === 'true' &&
+  process.env.EXPO_PUBLIC_SUPABASE_URL === 'https://fdpeyeqyueecpzdyauxm.supabase.co';
+
+// Serialize RPCs across tabs, including late unlock and close requests.
+let tail: Promise<unknown> = Promise.resolve();
+function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+  const result = tail.then(operation, operation);
+  tail = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
+
+async function call(name: string, args: Record<string, unknown>) {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error || !data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new VaultError('NETWORK');
+  }
+  const result = data as Record<string, unknown>;
+  if (result.ok !== true) throw new VaultError(String(result.code ?? 'UNKNOWN'));
+  return result;
+}
+
+const isString = (value: unknown): value is string => typeof value === 'string';
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new VaultError('RESPONSE');
+  return value as Record<string, unknown>;
+}
+function folder(value: unknown): VaultFolder {
+  const r = record(value);
+  if (!isString(r.id) || !isString(r.name) || !isString(r.updated_at))
+    throw new VaultError('RESPONSE');
+  return { id: r.id, name: r.name, updated_at: r.updated_at };
+}
+function entry(value: unknown): VaultEntry {
+  const r = record(value);
+  if (
+    !isString(r.id) ||
+    !isString(r.updated_at) ||
+    !(r.folder_id === null || isString(r.folder_id)) ||
+    !(r.preview === null || isString(r.preview)) ||
+    typeof r.preview_hidden !== 'boolean' ||
+    typeof r.individual !== 'boolean'
+  ) {
+    throw new VaultError('RESPONSE');
+  }
+  return {
+    id: r.id,
+    folder_id: r.folder_id,
+    updated_at: r.updated_at,
+    preview: r.preview_hidden ? null : r.preview,
+    preview_hidden: r.preview_hidden,
+    individual: r.individual,
+  };
+}
+function openEntry(value: unknown): OpenEntry {
+  const r = record(value);
+  const { id, folder_id, updated_at, preview_hidden, individual } = entry({ ...r, preview: null });
+  if (!isString(r.content)) throw new VaultError('RESPONSE');
+  return { id, folder_id, updated_at, preview_hidden, individual, content: r.content };
+}
+
+export class VaultSession {
+  private closed = false;
+  private idleUntil: number;
+  private readonly hardUntil: number;
+  private lastActivity: number;
+  private activityPending = false;
+
+  constructor(
+    private readonly area: VaultArea,
+    private token: string,
+    start: number,
+  ) {
+    this.idleUntil = start + 14 * 60_000;
+    this.hardUntil = start + 7 * 60 * 60_000 + 59 * 60_000;
+    this.lastActivity = start;
+  }
+
+  valid() {
+    return !this.closed && Date.now() < this.idleUntil && Date.now() < this.hardUntil;
+  }
+
+  private raw(action: Action | 'activity' | 'close', params: Params = {}) {
+    return call('v11_vault', {
+      p_area: this.area,
+      p_token: this.token,
+      p_action: action,
+      ...params,
+    });
+  }
+
+  request(action: Action, params: Params = {}) {
+    return enqueue(async () => {
+      if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+      const result = await this.raw(action, params);
+      if (['list', 'show_folder', 'open_entry'].includes(action) && !this.valid()) {
+        throw new VaultError('VAULT_LOCKED');
+      }
+      return result;
+    });
+  }
+
+  async list(): Promise<VaultListing> {
+    const r = await this.request('list');
+    if (!Array.isArray(r.folders) || !Array.isArray(r.entries)) throw new VaultError('RESPONSE');
+    return { folders: r.folders.map(folder), entries: r.entries.map(entry) };
+  }
+
+  async open(id: string, pin?: string) {
+    return openEntry(await this.request('open_entry', { p_id: id, p_pin: pin }));
+  }
+
+  async showFolder(id: string) {
+    return folder(await this.request('show_folder', { p_id: id }));
+  }
+
+  // Call only on actual foreground input, throttled. No background heartbeat.
+  async activity() {
+    if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+    if (this.activityPending || Date.now() - this.lastActivity < 30_000) return;
+    this.activityPending = true;
+    try {
+      await enqueue(async () => {
+        if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+        const start = Date.now();
+        await this.raw('activity');
+        if (this.closed) throw new VaultError('VAULT_LOCKED');
+        this.lastActivity = start;
+        this.idleUntil = Math.min(this.hardUntil, start + 14 * 60_000);
+      });
+    } finally {
+      this.activityPending = false;
+    }
+  }
+
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    const token = this.token;
+    this.token = '';
+    // Closing is best effort; local access is already invalidated synchronously.
+    void enqueue(() =>
+      call('v11_vault', { p_area: this.area, p_token: token, p_action: 'close' }),
+    ).catch(() => undefined);
+  }
+}
+
+export function unlockVault(area: VaultArea, pin: string, current: () => boolean) {
+  return enqueue(async () => {
+    if (!current()) throw new VaultError('VAULT_LOCKED');
+    const start = Date.now();
+    const r = await call('v11_unlock', { p_area: area, p_pin: pin });
+    if (typeof r.token !== 'string' || !/^[a-f0-9]{64}$/.test(r.token))
+      throw new VaultError('RESPONSE');
+    const session = new VaultSession(area, r.token, start);
+    if (!current()) {
+      session.close();
+      throw new VaultError('VAULT_LOCKED');
+    }
+    return session;
+  });
+}

@@ -584,7 +584,7 @@ migração dos registros legados e estratégia de compatibilidade.
 
 ### Fase 1.1.03B — Modelo de pastas simples e preparação da migração
 
-Estado: implementação preparada, validação no Supabase DEV pendente.
+Estado: concluída no DEV em 21/12/2026.
 
 - Migration 0008: estrutura privada de pastas e entradas com área obrigatória,
   pasta opcional, PIN individual opcional, data, prévia e favorito.
@@ -602,7 +602,8 @@ Estado: implementação preparada, validação no Supabase DEV pendente.
 - Ativação futura exigirá uma nova cópia consistente, bloqueio das escritas
   legadas e mudança de fonte em uma única transação; a rotina de reconstrução
   não é permitida depois da ativação.
-- Teste SQL transacional de 15 verificações preparado; aprovação no DEV pendente.
+- SQL: 27/27 aprovados (15 de armazenamento e 12 de regressão).
+- Android: 4/4 aprovados.
 - Não executar a migration em produção nesta etapa.
 
 ### Fase 1.1.04A — APIs protegidas
@@ -620,3 +621,35 @@ Estado: concluída e validada no DEV.
 - Produção preservada.
 
 Próxima etapa: 1.1.04B — interface unificada.
+
+### Fase 1.1.04B — Interface unificada
+
+Estado: ativada no DEV; Android 20/20 aprovados em 21/12/2026, antes do ajuste de listagem. Validação complementar: 4/4 aprovados.
+
+- Interface compartilhada de Pensamentos e Projetos, pastas simples e textos avulsos.
+- Tela principal exibe somente pastas e textos avulsos; textos vinculados e suas prévias aparecem somente dentro da pasta correspondente.
+- Ajuste de listagem exclusivamente visual; sem alteração das permissões ou das APIs.
+- Expo Doctor: 20/20 aprovados; testes simulados da API: 6/6 aprovados.
+- Ativação no DEV confirmada: modelo ativo e cópia criada.
+- Listagem com nomes mascarados e prévias fornecidas pela API.
+- PIN universal por aba; PIN individual na abertura de registros protegidos.
+- Criação, edição, exclusão e movimentação dentro da mesma área.
+- Rascunhos protegidos em novos slots por conta, área e registro; não persistir PIN.
+- Ativação exclusivamente no Supabase DEV, após resolver rascunhos legados.
+- Variável EXPO_PUBLIC_V11_VAULT_ENABLED=true habilita a interface apenas com a URL DEV.
+- Sem nova migration ou dependência; reutiliza as migrations 0008 e 0009.
+- A interface antiga permanece no código, mas não deve ser usada no DEV após a ativação.
+- Assinatura visual, recuperação individual, busca, favoritos e transferências entre áreas permanecem pendentes.
+
+Não ativar o modelo 1.1 em produção nesta etapa.
+
+### Encerramento da fase 1.1.04B
+
+- Android: 24/24 testes aprovados.
+- Testes simulados: 6/6 aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Interface unificada validada no DEV.
+- Organização por pastas aprovada.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.04C — assinatura visual.

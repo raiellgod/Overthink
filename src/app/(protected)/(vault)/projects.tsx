@@ -1,3 +1,5 @@
+import { V11VaultScreen } from '@/components/vault/v11-vault-screen';
+import { v11VaultEnabled } from '@/services/v11-vault.service';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 
 import {
@@ -182,7 +184,12 @@ export default function ProjectsPage() {
 
   const { user } = useAuth();
 
-  return focused && user ? <ProjectsContent key={user.id} accountId={user.id} /> : null;
+  if (!focused || !user) return null;
+  return v11VaultEnabled ? (
+    <V11VaultScreen key={user.id} accountId={user.id} area="projects" />
+  ) : (
+    <ProjectsContent key={user.id} accountId={user.id} />
+  );
 }
 
 function ProjectsContent({ accountId }: { accountId: string }) {

@@ -120,7 +120,9 @@ export type RecordDraft = {
 function recordKey(accountId: string, slot: string) {
   const validSlot =
     /^(thoughts\.edit\.[0-9a-f-]{36}|projects\.folder\.(new|edit\.[0-9a-f-]{36})|projects\.(project|idea)\.(new|edit)\.[0-9a-f-]{36})$/i;
-  if (!validSlot.test(slot)) {
+  const validV11Slot =
+    /^(v11\.(thoughts|projects)\.(folder\.(new|edit\.[0-9a-f-]{36})|entry\.(new\.(root|[0-9a-f-]{36})|edit\.[0-9a-f-]{36})))$/i;
+  if (!validSlot.test(slot) && !validV11Slot.test(slot)) {
     throw new Error('Identificador de rascunho inválido.');
   }
 

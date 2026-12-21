@@ -47,7 +47,7 @@ Pensamentos e Projetos terão o mesmo padrão de navegação e CRUD, mas serão 
 - Projetos: ideias de trabalho, sonhos, objetivos e criatividade.
 - Cada área aceita textos avulsos ou textos agrupados em uma pasta temática opcional.
 - Uma pasta pertence a uma única área. Não há subpastas.
-- A tela inicial de cada área mostra pastas, textos recentes e botão de criação contextual.
+- A tela inicial de cada área mostra pastas, somente textos avulsos e botão de criação contextual. Textos agrupados e suas prévias aparecem exclusivamente dentro da pasta correspondente; movimentar um texto atualiza sua lista de destino.
 - Criar, editar, renomear, mover, copiar e excluir; não exigir passagem por uma entidade Projeto para escrever uma ideia.
 - Ao excluir uma pasta, oferecer manter os registros como avulsos (opção padrão) ou excluir o conteúdo mediante confirmação explícita e autorização individual quando aplicável.
 - Reutilizar componentes e serviços comuns, sem duplicar telas desnecessariamente.
@@ -109,7 +109,7 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.00 | Documentação e preparação                               | 30 min     | Planejamento aprovado    |
 | 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Commit realizado         |
 | 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
-| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Em andamento             |
+| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Concluída no DEV         |
 | 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Em andamento             |
 | 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Pendente                 |
 | 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Pendente                 |
@@ -176,3 +176,20 @@ da ativação, em especial descrições de projetos e ideias. Não descartar
 rascunhos automaticamente nem permitir sobrescrita por versões desatualizadas.
 
 Fase concluída: 1.1.04A — APIs protegidas (SQL 54/54 e Android 5/5 aprovados).
+
+Fase concluída: 1.1.03B — SQL 27/27 e Android 4/4 aprovados.
+
+Fase atual: 1.1.04B — interface compartilhada ativada no DEV; Android 20/20 aprovados. Ajuste final de listagem por pasta aprovado: 4/4 testes complementares. Próxima etapa: 1.1.04C — assinatura visual.
+
+Antes da ativação, resolver os rascunhos legados de todas as contas e dispositivos DEV, encerrar clientes antigos e preservar backup dos dados importantes. Os novos slots não retomam automaticamente rascunhos legados. Ativar somente no DEV com a rotina administrativa da migration 0009. Após a ativação, iniciar o cliente com EXPO_PUBLIC_V11_VAULT_ENABLED=true e a URL DEV. Não retornar ao modelo legado após escritas novas sem reconciliação. Produção permanece inalterada.
+
+### Encerramento da fase 1.1.04B
+
+- Android: 24/24 testes aprovados.
+- Testes simulados: 6/6 aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Interface unificada validada no DEV.
+- Organização por pastas aprovada.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.04C — assinatura visual.
