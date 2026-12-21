@@ -57,6 +57,7 @@ type PinPromptProps<T> = {
   onVerify: (pin: string) => Promise<T>;
   onSuccess: (result: T) => void;
   onCancel: () => void;
+  alternative?: { label: string; onPress: () => void };
 };
 
 export function PinPrompt<T>({
@@ -65,6 +66,7 @@ export function PinPrompt<T>({
   onVerify,
   onSuccess,
   onCancel,
+  alternative,
 }: PinPromptProps<T>) {
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -192,6 +194,18 @@ export function PinPrompt<T>({
         onPress={() => void submit()}
       />
 
+      {alternative && (
+        <AuthButton
+          label={alternative.label}
+          secondary
+          disabled={busy}
+          onPress={() => {
+            if (submitting.current) return;
+            clear();
+            alternative.onPress();
+          }}
+        />
+      )}
       <AuthButton label="Cancelar" secondary disabled={busy} onPress={cancel} />
     </AuthScreen>
   );

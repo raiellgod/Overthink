@@ -108,3 +108,20 @@ A integração Android fica para a próxima entrega.
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.05B — interface de recuperação individual.
+
+## 1.1.05B — Integração no cliente
+
+A interface usa exclusivamente `v11_manage_entry_pin`, em fila com as demais RPCs da sessão. A ação escolhida, o PIN universal e a versão esperada são enviados juntos; não há autorização intermediária reutilizável. O cliente valida código de sucesso e versão, ignora o restante da resposta e recarrega a lista sem abrir o texto.
+
+A exclusão por recuperação exige uma confirmação adicional explícita que inclui o eventual rascunho local. Redefinir ou remover PIN não descarta rascunhos; o conflito de versão é tratado pela retomada existente. O cliente não tenta novamente automaticamente nenhuma mutação de proteção.
+
+Execução local: `node --test scripts/test-v11-vault-client.cjs` (13 testes simulados). Validar no Android conectado ao DEV com migration 0010 já instalada. Não ativar, reconstruir ou modificar o banco nesta etapa.
+
+### Encerramento da fase 1.1.05B
+
+- Android: 16/16 aprovados.
+- Testes simulados: 13/13 aprovados.
+- Recuperação e gerenciamento individual validados.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05C — sessões, expiração e bloqueio.

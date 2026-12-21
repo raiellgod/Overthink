@@ -215,3 +215,14 @@ Fase 1.1.05A: RPC de gestão e recuperação individual preparada; validação S
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.05B — interface de recuperação individual.
+
+Fase 1.1.05B: interface de recuperação e gerenciamento individual preparada. A confirmação do PIN universal e da ação ocorre em uma única RPC atômica, com retorno à listagem. Validação Android aprovada (16/16); sem nova migration e sem mudanças em produção.
+
+### Encerramento da fase 1.1.05B
+
+- Android: 16/16 aprovados.
+- Testes simulados: 13/13 aprovados.
+- Recuperação e gerenciamento individual validados.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05C — sessões, expiração e bloqueio.

@@ -696,3 +696,25 @@ Não aplicar em produção nesta etapa.
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.05B — interface de recuperação individual.
+
+### Fase 1.1.05B — Interface de recuperação individual
+
+Estado: implementação concluída e validada no DEV.
+
+- Opção discreta "Esqueci meu PIN individual" na tela de desbloqueio individual e "Gerenciar proteção" na leitura, em ambas as áreas.
+- O usuário escolhe a ação e informa o PIN universal atual na mesma operação atômica da migration 0010. Não existe autorização intermediária reutilizável.
+- Adicionar/redefinir exige confirmação de seis dígitos; remover conserva a preferência de prévia; exclusão exige confirmação específica do texto e do eventual rascunho local.
+- Após a alteração, voltar à lista sem abrir o conteúdo. Fechar a autorização individual antes de entrar no gerenciamento. Nenhum PIN persistido em rascunho; redefinição/remoção conservam rascunhos existentes e suas versões.
+- Conflitos retornam à lista atualizada sem tentar novamente; falhas de sessão/rede fecham o cofre. A exclusão confirmada pelo servidor tenta limpar o rascunho, sem reenviar a exclusão se a limpeza falhar.
+- Sem nova migration, dependência, alteração do modelo de sessões ou mudança em produção.
+
+Próxima etapa planejada: 1.1.05C — revisão das sessões, expiração e bloqueio.
+
+### Encerramento da fase 1.1.05B
+
+- Android: 16/16 aprovados.
+- Testes simulados: 13/13 aprovados.
+- Recuperação e gerenciamento individual validados.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05C — sessões, expiração e bloqueio.

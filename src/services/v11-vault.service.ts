@@ -20,6 +20,8 @@ export type VaultEntry = {
 
 export type OpenEntry = Omit<VaultEntry, 'preview'> & { content: string };
 export type VaultListing = { folders: VaultFolder[]; entries: VaultEntry[] };
+export type EntryPinChange =
+  { action: 'set_pin'; newPin: string } | { action: 'remove_pin' | 'delete' };
 
 type Params = {
   p_id?: string;
@@ -53,6 +55,7 @@ const messages: Record<string, string> = {
   INVALID_NAME: 'Informe um nome de até 255 caracteres.',
   EMPTY_CONTENT: 'Informe um texto.',
   NOT_FOUND: 'Registro indisponível.',
+  NO_INDIVIDUAL_PIN: 'Este texto não possui mais PIN individual.',
 };
 
 export class VaultError extends PrivacyError {
@@ -181,6 +184,38 @@ export class VaultSession {
 
   async showFolder(id: string) {
     return folder(await this.request('show_folder', { p_id: id }));
+  }
+
+  manageEntryPin(
+    item: Pick<VaultEntry, 'id' | 'updated_at'>,
+    universalPin: string,
+    change: EntryPinChange,
+  ): Promise<void> {
+    return enqueue(async () => {
+      if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+      const result = await call('v11_manage_entry_pin', {
+        p_area: this.area,
+        p_token: this.token,
+        p_id: item.id,
+        p_action: change.action,
+        p_expected: item.updated_at,
+        p_universal_pin: universalPin,
+        p_new_pin: change.action === 'set_pin' ? change.newPin : null,
+      });
+      const expectedCode =
+        change.action === 'set_pin'
+          ? 'PIN_SET'
+          : change.action === 'remove_pin'
+            ? 'PIN_REMOVED'
+            : 'ENTRY_DELETED';
+      if (
+        result.code !== expectedCode ||
+        (change.action !== 'delete' && !isString(result.updated_at))
+      ) {
+        throw new VaultError('RESPONSE');
+      }
+      if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+    });
   }
 
   // Call only on actual foreground input, throttled. No background heartbeat.

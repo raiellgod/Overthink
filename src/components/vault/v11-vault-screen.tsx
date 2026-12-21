@@ -5,6 +5,7 @@ import {
   AppState,
   BackHandler,
   FlatList,
+  Keyboard,
   Pressable,
   StyleSheet,
   Switch,
@@ -16,6 +17,7 @@ import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/aut
 import { RecordDraftGate } from '@/components/drafts/record-draft-gate';
 import { ActivityTextInput } from '@/components/ui/activity-text-input';
 import { PinPrompt } from '@/components/ui/protected-ui';
+import { V11PinManagement } from '@/components/vault/v11-pin-management';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 import { VaultActivityContext, useVaultActivity } from '@/contexts/vault-activity';
@@ -28,14 +30,18 @@ import {
   type VaultFolder,
   type VaultListing,
   type OpenEntry,
+  type EntryPinChange,
   type VaultSession,
 } from '@/services/v11-vault.service';
+
+type PinTarget = Pick<VaultEntry, 'id' | 'updated_at' | 'individual'>;
 
 type Screen =
   | { kind: 'locked' }
   | { kind: 'list' }
   | { kind: 'pin'; item: VaultEntry }
   | { kind: 'read'; item: OpenEntry }
+  | { kind: 'manage-pin'; item: PinTarget }
   | { kind: 'entry-form'; item?: OpenEntry; folder: string | null }
   | { kind: 'folder-form'; item?: VaultFolder }
   | { kind: 'folder-delete'; item: VaultFolder }
@@ -240,6 +246,7 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const alive = useRef(false);
   const sessionRef = useRef<VaultSession | null>(null);
   const working = useRef(false);
@@ -250,12 +257,14 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     const old = sessionRef.current;
     sessionRef.current = null;
     old?.close();
+    Keyboard.dismiss();
     working.current = false;
     if (alive.current) {
       setScreen({ kind: 'locked' });
       setListing(empty);
       setSelected(null);
       setError(message);
+      setNotice('');
       setBusy(false);
     }
   }, []);
@@ -325,6 +334,7 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     working.current = true;
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       const result = await operation(session);
       if (current(session) && session.valid()) success(result);
@@ -410,6 +420,85 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
     );
   }
 
+  function startPinManagement(item: PinTarget) {
+    if (working.current || busy || AppState.currentState !== 'active') return;
+    // Never carry the opened content into the protection screen.
+    setScreen({
+      kind: 'manage-pin',
+      item: { id: item.id, updated_at: item.updated_at, individual: item.individual },
+    });
+    void run(
+      async (s) => {
+        try {
+          await s.request('close_item');
+        } catch (e) {
+          if (current(s)) lock('Não foi possível encerrar a autorização anterior.');
+          throw e;
+        }
+      },
+      () => undefined,
+    );
+  }
+
+  function managePin(item: PinTarget, pin: string, change: EntryPinChange) {
+    const slot = 'v11.' + area + '.entry.edit.' + item.id;
+    return run(
+      async (s) => {
+        let cleaned = true;
+        try {
+          if (change.action === 'delete') {
+            // Deletion of the local draft was explicitly confirmed by the user.
+            cleaned = await recordDraftStorage.saveConfirmed(accountId, slot, () =>
+              s.manageEntryPin(item, pin, change),
+            );
+          } else {
+            await s.manageEntryPin(item, pin, change);
+          }
+        } catch (e) {
+          if (
+            e instanceof VaultError &&
+            ['VERSION_CONFLICT', 'NOT_FOUND', 'NO_INDIVIDUAL_PIN'].includes(e.code)
+          ) {
+            // Never retry a mutation with a stale version; return to fresh metadata.
+            return {
+              data: await s.list(),
+              message: 'O registro mudou. Confira a lista antes de tentar novamente.',
+              conflict: true,
+            };
+          }
+          if (mustLock(e)) {
+            if (current(s))
+              lock('Sessão encerrada. Confira o estado do texto antes de repetir a operação.');
+            return null;
+          }
+          throw e;
+        }
+        const message =
+          change.action === 'delete'
+            ? cleaned
+              ? 'Texto excluído.'
+              : 'Texto excluído. Não foi possível limpar o rascunho local.'
+            : change.action === 'remove_pin'
+              ? 'O texto agora usa o PIN universal.'
+              : 'PIN individual definido. Use o novo PIN para abrir o texto.';
+        try {
+          return { data: await s.list(), message, conflict: false };
+        } catch {
+          // A confirmed mutation must not be submitted again just because refresh failed.
+          if (current(s)) lock(message + ' Desbloqueie para atualizar a lista.');
+          return null;
+        }
+      },
+      (result) => {
+        if (!result) return;
+        setListing(result.data);
+        setScreen({ kind: 'list' });
+        if (result.conflict) setError(result.message);
+        else setNotice(result.message);
+      },
+    );
+  }
+
   let body;
   if (screen.kind === 'locked') {
     body = (
@@ -456,6 +545,23 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
           if (session && current(session) && session.valid()) setScreen({ kind: 'read', item });
         }}
         onCancel={() => refresh()}
+        alternative={{
+          label: 'Esqueci meu PIN individual',
+          onPress: () => startPinManagement(screen.item),
+        }}
+      />
+    );
+  } else if (screen.kind === 'manage-pin') {
+    const item = screen.item;
+    body = (
+      <V11PinManagement
+        key={item.id}
+        individual={item.individual}
+        busy={busy}
+        error={error}
+        onClearError={() => setError('')}
+        onCancel={() => refresh()}
+        onConfirm={(pin, change) => managePin(item, pin, change)}
       />
     );
   } else if (screen.kind === 'entry-form' || screen.kind === 'folder-form') {
@@ -546,6 +652,12 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
           secondary
           disabled={busy}
           onPress={() => setScreen({ kind: 'move', item })}
+        />
+        <AuthButton
+          label="Gerenciar proteção"
+          secondary
+          disabled={busy}
+          onPress={() => startPinManagement(item)}
         />
         <AuthButton
           label="Excluir texto"
@@ -668,6 +780,7 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
               </Pressable>
             </View>
             <AuthMessage error message={error} />
+            <AuthMessage message={notice} />
             {selected === null ? (
               <>
                 <View style={styles.row}>
