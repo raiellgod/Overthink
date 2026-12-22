@@ -49,6 +49,7 @@ import {
   type OpenEntry,
   type EntryPinChange,
   type VaultSession,
+  type VaultTransfer,
 } from '@/services/v11-vault.service';
 
 type PinTarget = Pick<VaultEntry, 'id' | 'updated_at' | 'individual'>;
@@ -63,7 +64,8 @@ type Screen =
   | { kind: 'folder-form'; item?: VaultFolder }
   | { kind: 'folder-delete'; item: VaultFolder }
   | { kind: 'entry-delete'; item: OpenEntry }
-  | { kind: 'move'; item: OpenEntry };
+  | { kind: 'move'; item: OpenEntry }
+  | { kind: 'transfer'; item: Pick<OpenEntry, 'id' | 'updated_at'>; action?: VaultTransfer };
 
 const empty: VaultListing = { folders: [], entries: [] };
 const emptyValues: RecordDraftValues = {
@@ -697,6 +699,14 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
           onPress={() => setScreen({ kind: 'move', item })}
         />
         <AuthButton
+          label={area === 'thoughts' ? 'Transferir para Projetos' : 'Transferir para Pensamentos'}
+          secondary
+          disabled={busy}
+          onPress={() =>
+            setScreen({ kind: 'transfer', item: { id: item.id, updated_at: item.updated_at } })
+          }
+        />
+        <AuthButton
           label="Gerenciar proteção"
           secondary
           disabled={busy}
@@ -709,6 +719,107 @@ export function V11VaultScreen({ accountId, area }: { accountId: string; area: V
           onPress={() => setScreen({ kind: 'entry-delete', item })}
         />
         <AuthButton label="Voltar" secondary disabled={busy} onPress={() => refresh()} />
+      </AuthScreen>
+    );
+  } else if (screen.kind === 'transfer') {
+    const { item, action } = screen;
+    const destination = area === 'thoughts' ? 'Projetos' : 'Pensamentos';
+    function transfer(mode: VaultTransfer) {
+      void run(
+        async (session) => {
+          const slot = 'v11.' + area + '.entry.edit.' + item.id;
+          let draft;
+          try {
+            draft = await recordDraftStorage.read(accountId, slot);
+          } catch {
+            throw new VaultError('DRAFT_UNAVAILABLE');
+          }
+          if (draft) throw new VaultError('DRAFT_PENDING');
+          if (!current(session) || !session.valid()) throw new VaultError('VAULT_LOCKED');
+          try {
+            await session.transferEntry(item, mode);
+          } catch (e) {
+            if (mustLock(e)) {
+              // A transport failure may hide a committed mutation: never retry automatically.
+              if (current(session))
+                lock('Resultado não confirmado. Confira as duas abas antes de repetir.');
+              return null;
+            }
+            if (
+              e instanceof VaultError &&
+              [
+                'VERSION_CONFLICT',
+                'NOT_FOUND',
+                'ENTRY_NOT_OPEN',
+                'INDIVIDUAL_PIN_REQUIRED',
+              ].includes(e.code)
+            ) {
+              return {
+                listing: await session.list(),
+                message: 'O texto mudou ou foi bloqueado. Abra novamente antes de transferir.',
+                conflict: true,
+              };
+            }
+            throw e;
+          }
+          const message =
+            mode === 'copy'
+              ? 'Texto copiado para ' + destination + '.'
+              : 'Texto movido para ' + destination + '.';
+          try {
+            return { listing: await session.list(), message, conflict: false };
+          } catch {
+            if (current(session)) lock(message + ' Desbloqueie para atualizar a lista.');
+            return null;
+          }
+        },
+        (result) => {
+          if (!result) return;
+          setListing(result.listing);
+          setScreen({ kind: 'list' });
+          setSearchQuery('');
+          if (result.conflict) setError(result.message);
+          else setNotice(result.message + ' Abra a outra aba com seu PIN universal.');
+        },
+      );
+    }
+    body = (
+      <AuthScreen>
+        <Text style={styles.heading}>Transferir para {destination}</Text>
+        <Text style={styles.muted}>
+          O texto ficará avulso na outra aba, com os mesmos favoritos, PIN individual e configuração
+          de prévia. Abra a outra aba com o PIN universal para acessá-lo.
+        </Text>
+        <AuthMessage error message={error} />
+        {action ? (
+          <>
+            <Text style={styles.label}>
+              {action === 'copy'
+                ? 'A origem será mantida e uma nova cópia será criada.'
+                : 'O texto sairá da área atual e será movido para a outra aba.'}
+            </Text>
+            <AuthButton
+              label={action === 'copy' ? 'Confirmar cópia' : 'Confirmar movimentação'}
+              loading={busy}
+              onPress={() => transfer(action)}
+            />
+          </>
+        ) : (
+          <>
+            <AuthButton
+              label="Copiar texto"
+              disabled={busy}
+              onPress={() => setScreen({ kind: 'transfer', item, action: 'copy' })}
+            />
+            <AuthButton
+              label="Mover texto"
+              secondary
+              disabled={busy}
+              onPress={() => setScreen({ kind: 'transfer', item, action: 'move' })}
+            />
+          </>
+        )}
+        <AuthButton label="Cancelar" secondary disabled={busy} onPress={() => refresh()} />
       </AuthScreen>
     );
   } else if (

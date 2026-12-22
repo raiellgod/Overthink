@@ -113,8 +113,8 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 | 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Concluída                |
 | 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Concluída                |
 | 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Em andamento             |
-| 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Pendente                 |
-| 1.1.08 | Documentação, APK e release                             | 1 h        | Pendente                 |
+| 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Em validação             |
+| 1.1.08 | Documentação, APK e release                             | 1 h        | Preparada                |
 
 Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de builds e eventuais ajustes de migração. Reestimar ao concluir a fase 1.1.03.
 
@@ -268,3 +268,21 @@ Fase 1.1.05C: revisão do ciclo de autorização preparada. A configuração zer
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.06C — transferências entre áreas.
+
+### Encerramento das fases 1.1.06C e 1.1.07
+
+Data: 21/12/2026
+
+- SQL: 111/111 aprovados no DEV.
+- Android: 20/20 aprovados.
+- Testes automatizados: 50/50 aprovados na cópia de desenvolvimento.
+- Transferências entre áreas validadas.
+- Migration 0012 validada.
+- Regressões funcionais não identificadas nos testes executados.
+- Seis vulnerabilidades de dependências corrigidas.
+- Auditoria de produção sem vulnerabilidades conhecidas detectadas.
+- Expo SDK preservado.
+- Bundle Android exportado com sucesso.
+- Ambiente de produção preservado.
+- Estado: validação funcional concluída no DEV.
+- Próxima etapa: preparação e publicação da versão 1.1.0 em produção.

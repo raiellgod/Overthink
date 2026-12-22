@@ -182,3 +182,9 @@ Testes simulados: `node --test scripts/test-v11-vault-client.cjs` (23/23). Valid
 - Produção preservada.
 - Estado: concluída funcionalmente.
 - Próxima etapa: 1.1.06C — transferências entre áreas.
+
+### Transferências entre áreas (0012)
+
+`v11_transfer_entry(p_area, p_token, p_id, p_expected, p_action)` aceita `copy` ou `move`. Exige sessão vigente da origem, mesma conta, versão atual e autorização do próprio texto aberto (inclusive PIN individual quando existente). O servidor deriva a outra área, sem receber identificadores de pastas de destino. A operação é atômica e retorna somente `ok` e `ENTRY_COPIED` ou `ENTRY_MOVED`.
+
+Conteúdo, favorito, hash individual e prévia são preservados. O movimento mantém criação e vínculo legado; a cópia tem novas datas e não duplica origem legada. Ambos geram novo identificador e ficam avulsos no destino. O movimento atualiza a versão e remove a origem. A autorização do item é consumida; nenhuma autorização de destino é criada. O cliente não repete operação automaticamente quando a resposta é incerta.

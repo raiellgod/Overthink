@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { PrivacyError } from '@/services/privacy.service';
 
 export type VaultArea = 'thoughts' | 'projects';
+export type VaultTransfer = 'copy' | 'move';
 
 export type VaultFolder = {
   id: string;
@@ -60,6 +61,9 @@ const messages: Record<string, string> = {
   EMPTY_CONTENT: 'Informe um texto.',
   NOT_FOUND: 'Registro indisponível.',
   FAVORITE_CONFLICT: 'O favorito mudou em outra sessão. Confira a lista atualizada.',
+  ENTRY_NOT_OPEN: 'Abra novamente o texto antes de transferir.',
+  DRAFT_PENDING: 'Há um rascunho local. Salve ou descarte-o antes de transferir.',
+  DRAFT_UNAVAILABLE: 'Não foi possível verificar o rascunho local. Transferência cancelada.',
   NO_INDIVIDUAL_PIN: 'Este texto não possui mais PIN individual.',
 };
 
@@ -72,9 +76,7 @@ export class VaultError extends PrivacyError {
   }
 }
 
-export const v11VaultEnabled =
-  process.env.EXPO_PUBLIC_V11_VAULT_ENABLED === 'true' &&
-  process.env.EXPO_PUBLIC_SUPABASE_URL === 'https://fdpeyeqyueecpzdyauxm.supabase.co';
+export const v11VaultEnabled = process.env.EXPO_PUBLIC_V11_VAULT_ENABLED === 'true';
 
 // Serialize RPCs across tabs, including late unlock and close requests.
 let tail: Promise<unknown> = Promise.resolve();
@@ -223,6 +225,22 @@ export class VaultSession {
 
   async showFolder(id: string) {
     return folder(await this.request('show_folder', { p_id: id }));
+  }
+
+  transferEntry(item: Pick<OpenEntry, 'id' | 'updated_at'>, action: VaultTransfer): Promise<void> {
+    return enqueue(async () => {
+      if (!this.valid()) throw new VaultError('VAULT_LOCKED');
+      const result = await call('v11_transfer_entry', {
+        p_area: this.area,
+        p_token: this.token,
+        p_id: item.id,
+        p_expected: item.updated_at,
+        p_action: action,
+      });
+      if (result.code !== (action === 'copy' ? 'ENTRY_COPIED' : 'ENTRY_MOVED'))
+        throw new VaultError('RESPONSE');
+      // A confirmed mutation remains confirmed if the local session locks in flight.
+    });
   }
 
   setFavorite(item: Pick<VaultEntry, 'id' | 'favorite'>, favorite: boolean): Promise<void> {

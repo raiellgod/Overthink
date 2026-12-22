@@ -681,3 +681,89 @@ test('list accepts the authorized 20 characters plus truncation marker', async (
   const session = await unlock(api);
   assert.equal((await session.list()).entries[0].preview, preview);
 });
+
+test('transfer sends only source identity/version/token/action, never content or PIN', async () => {
+  const calls = [];
+  const api = load(async (name, args) => {
+    calls.push([name, args]);
+    return name === 'v11_unlock' ? ok({ token }) : ok({ code: 'ENTRY_COPIED' });
+  });
+  const session = await unlock(api);
+  await session.transferEntry({ id: 'entry', updated_at: 'date', content: 'secret' }, 'copy');
+  assert.deepEqual(calls[1], [
+    'v11_transfer_entry',
+    {
+      p_area: 'thoughts',
+      p_token: token,
+      p_id: 'entry',
+      p_expected: 'date',
+      p_action: 'copy',
+    },
+  ]);
+  assert.equal(calls.length, 2);
+});
+test('transfer rejects conflict without retry', async () => {
+  let mutations = 0;
+  const api = load(async (name) => {
+    if (name === 'v11_unlock') return ok({ token });
+    mutations++;
+    return { data: { ok: false, code: 'VERSION_CONFLICT' }, error: null };
+  });
+  const session = await unlock(api);
+  await assert.rejects(session.transferEntry({ id: 'entry', updated_at: 'date' }, 'move'), {
+    code: 'VERSION_CONFLICT',
+  });
+  assert.equal(mutations, 1);
+});
+test('transfer rejects mismatched success code', async () => {
+  const api = load(async (name) =>
+    name === 'v11_unlock' ? ok({ token }) : ok({ code: 'ENTRY_COPIED' }),
+  );
+  const session = await unlock(api);
+  await assert.rejects(session.transferEntry({ id: 'entry', updated_at: 'date' }, 'move'), {
+    code: 'RESPONSE',
+  });
+});
+test('locked session cannot transfer', async () => {
+  const calls = [];
+  const api = load(async (name) => {
+    calls.push(name);
+    return ok({ token });
+  });
+  const session = await unlock(api);
+  session.close();
+  await assert.rejects(session.transferEntry({ id: 'entry', updated_at: 'date' }, 'copy'), {
+    code: 'VAULT_LOCKED',
+  });
+  assert.equal(calls.includes('v11_transfer_entry'), false);
+});
+test('a confirmed transfer after a lock is not retried or treated as a failed mutation', async () => {
+  let finish;
+  const api = load(async (name) =>
+    name === 'v11_unlock' || name === 'v11_vault'
+      ? ok({ token })
+      : new Promise((resolve) => {
+          finish = resolve;
+        }),
+  );
+  const session = await unlock(api);
+  const pending = session.transferEntry({ id: 'entry', updated_at: 'date' }, 'move');
+  await new Promise(setImmediate);
+  session.close();
+  finish(ok({ code: 'ENTRY_MOVED' }));
+  await pending;
+  assert.equal(session.valid(), false);
+});
+test('transfer network uncertainty is not retried', async () => {
+  let mutations = 0;
+  const api = load(async (name) => {
+    if (name === 'v11_unlock') return ok({ token });
+    mutations++;
+    return { data: null, error: { message: 'offline' } };
+  });
+  const session = await unlock(api);
+  await assert.rejects(session.transferEntry({ id: 'entry', updated_at: 'date' }, 'copy'), {
+    code: 'NETWORK',
+  });
+  assert.equal(mutations, 1);
+});

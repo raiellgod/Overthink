@@ -9,13 +9,13 @@ ideias sem expor seus conteúdos na interface do aplicativo.
 
 ## Informações do projeto
 
-| Informação    | Detalhe                                 |
-| ------------- | --------------------------------------- |
-| Versão        | 1.0.0                                   |
-| Plataforma    | Android                                 |
-| Idioma        | Português brasileiro                    |
-| Desenvolvedor | Raiel Godinho                           |
-| Estado        | APK de produção validado — versão 1.0.0 |
+| Informação    | Detalhe                             |
+| ------------- | ----------------------------------- |
+| Versão        | 1.1.0                               |
+| Plataforma    | Android                             |
+| Idioma        | Português brasileiro                |
+| Desenvolvedor | Raiel Godinho                       |
+| Estado        | 1.1.0 em validação; 1.0.0 publicada |
 
 ## Download
 
@@ -46,35 +46,16 @@ para acessar os serviços do Supabase.
 - Persistência segura da sessão.
 - Logout.
 
-### Pensamentos
+### Pensamentos e Projetos
 
-- Registro de pensamentos pessoais.
-- Organização cronológica por data.
-- Criação, leitura, edição e exclusão.
-- Proteção por PIN padrão ou individual.
-- Alteração do PIN individual.
-- Listagem sem prévias de conteúdo.
-- Nova validação de PIN ao reabrir um pensamento protegido.
-
-### Projetos
-
-- Criação de pastas temáticas.
-- Organização hierárquica de projetos.
-- Cadastro e gerenciamento de ideias.
-- Edição e exclusão de registros.
-- Sessão temporária de acesso mediante PIN padrão.
-- Bloqueio da sessão ao sair da área de Projetos.
-- Exclusão em cascata dos registros relacionados.
-
-### Transferência de conteúdo
-
-- Copiar pensamentos para projetos.
-- Mover pensamentos para projetos.
-- Copiar ideias para Pensamentos.
-- Mover ideias para Pensamentos.
-- Escolha de PIN padrão ou individual no pensamento de destino.
-- Confirmação antes de transferências.
-- Movimentações atômicas no banco de dados.
+- Interface unificada e pastas simples em ambas as áreas.
+- Cadastro, leitura, edição e exclusão de textos.
+- PIN universal para desbloqueio da aba; PIN individual opcional por texto.
+- Prévia de até 20 caracteres, opcionalmente oculta, e nomes de pastas mascarados.
+- Favoritos persistentes, ordenação por criação/modificação e busca limitada às prévias permitidas.
+- Rascunhos locais protegidos, controle de versão e recuperação individual.
+- Transferências atômicas entre abas: cópia ou movimentação para a raiz, mantendo proteção, prévia e favorito.
+- Temporizador configurável, bloqueio por perda de foco e limites independentes de sessão no servidor.
 
 ## Privacidade e segurança
 
@@ -98,16 +79,16 @@ e validação de PIN no servidor.
 - Bloqueio progressivo de tentativas.
 - Isolamento entre usuários.
 - PIN padrão obrigatório.
-- PIN individual para pensamentos.
+- PIN individual opcional por texto.
 - Recuperação do PIN padrão mediante chave de recuperação.
 - Invalidação de chaves de recuperação anteriores.
 - Bloqueio manual.
-- Bloqueio após 60 segundos de inatividade.
+- Bloqueio configurável por inatividade, sujeito aos limites de sessão do servidor.
 - Bloqueio ao minimizar o aplicativo.
 - Bloqueio ao apagar a tela do dispositivo.
 - Proteção contra capturas de tela no Android.
 - Proteção contra prévias nos aplicativos recentes.
-- Ausência de prévias de conteúdo protegido nas listagens.
+- Prévias autorizadas limitadas no servidor; prévias ocultas não são pesquisáveis.
 - Ausência de autenticação biométrica.
 
 ### Limitações do modelo de segurança
@@ -231,6 +212,7 @@ o arquivo `.env.example` como referência.
 ```env
 EXPO_PUBLIC_SUPABASE_URL=
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+EXPO_PUBLIC_V11_VAULT_ENABLED=true
 ```
 
 Preencha as variáveis com os dados do projeto Supabase.
@@ -248,7 +230,7 @@ seguindo sua ordem numérica.
 ### Iniciar o ambiente de desenvolvimento
 
 ```bash
-pnpm exec expo start --dev-client
+APP_VARIANT=development pnpm exec expo start --dev-client --clear --port 8082
 ```
 
 É necessário possuir um APK de desenvolvimento compatível
@@ -266,8 +248,7 @@ pnpm dlx eas-cli build --platform android --profile development
 pnpm dlx eas-cli build --platform android --profile production
 ```
 
-O ambiente de produção do EAS deve possuir as variáveis
-do Supabase devidamente configuradas.
+O ambiente de produção do EAS deve possuir a URL e chave pública do projeto de produção e a URL independente de conferência. Consulte [o procedimento de release](docs/06_RELEASE_1_1.md) antes do build ou da ativação.
 
 ## Qualidade de código
 
@@ -294,7 +275,9 @@ pnpm audit --prod
 
 ## Testes e validação
 
-A versão passou por testes automatizados de segurança,
+O histórico abaixo se refere à versão 1.0.0 já publicada. A aprovação final de 1.1.0 ainda depende da validação real no DEV e em produção.
+
+A versão 1.0.0 passou por testes automatizados de segurança,
 testes de integração com a API e validações funcionais
 em dispositivo Android físico.
 
@@ -382,9 +365,9 @@ e não são considerados vulnerabilidades corrigidas.
 | 06   | APK definitivo e publicação  | Validada  |
 
 O escopo funcional da versão 1.0.0 está implementado
-e validado.
+e validado. A versão 1.1.0 é candidata a release e aguarda validação final em DEV e aprovação explícita de produção.
 
-O APK de produção foi instalado e validado em dispositivo Android físico, sem dependência do Metro Bundler.
+O APK de produção da 1.0.0 foi instalado e validado em dispositivo Android físico, sem dependência do Metro Bundler.
 
 ## Documentação
 
@@ -395,6 +378,9 @@ no diretório `docs/`.
 - [Design system](docs/01_DESIGN_SYSTEM.md)
 - [Arquitetura e segurança](docs/02_ARCHITECTURE.md)
 - [Estado de desenvolvimento](docs/03_DEV_STATE.md)
+- [Especificação 1.1](docs/04_VERSION_1_1.md)
+- [Contrato da API 1.1](docs/05_V11_VAULT_API.md)
+- [Procedimento de release 1.1](docs/06_RELEASE_1_1.md)
 
 ## Desenvolvedor
 

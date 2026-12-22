@@ -16,6 +16,10 @@
     },
     "production": {
       "environment": "production",
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_V11_VAULT_ENABLED": "true"
+      },
       "android": {
         "buildType": "apk"
       }
