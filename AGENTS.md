@@ -55,3 +55,13 @@ The canonical project documentation is located in `docs/`.
 - Never bypass PIN validation for convenience.
 - Never mark a development phase as completed without validation.
 - Do not introduce features outside the approved scope.
+
+## Overthink — Version 1.1
+
+- Follow the approved 1.1 specification in docs/04_VERSION_1_1.md.
+- The 1.1 specification supersedes conflicting 1.0 requirements.
+- Preserve the 1.0 release and its Git tag.
+- Work on the release/1.1 branch.
+- Never delete existing production data during migrations.
+- Prioritize usability without abandoning server-side security.
+- Update docs/03_DEV_STATE.md after each validated phase.

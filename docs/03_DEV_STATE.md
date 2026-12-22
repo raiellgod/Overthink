@@ -1,17 +1,17 @@
-# Overthink — Estado de desenvolvimento 1.0
+# Overthink — Estado de desenvolvimento
 
-Última atualização: 18/12/2026.
+Última atualização: 22/12/2026.
 
 ## Estado geral
 
-- Versão validada: 1.0.0.
+- Versão validada: 1.1.0.
 - Plataforma: Android.
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Estado: versão 1.0.0 validada para lançamento.
+- Estado: 1.1.0 ativa e homologada em produção (20/20 testes Android); APK aprovado para publicação.
 
-## Cronograma de desenvolvimento
+## Cronograma de desenvolvimento da 1.0.0 (histórico)
 
 | Fase | Entrega                                       | Estado    |
 | ---- | --------------------------------------------- | --------- |
@@ -486,3 +486,342 @@ a última etapa da entrega.
 
 Utilizar somente dados fictícios até a aprovação
 dos testes finais da versão 1.0.0.
+
+## Overthink 1.1.0
+
+Data de início: 19/12/2026.
+
+Os registros de fase abaixo são históricos e refletem o estado de cada etapa na data de execução. O resultado consolidado de produção consta no encerramento ao final do documento.
+
+### Fase 1.1.00 — Planejamento
+
+Estado: Planejamento aprovado, preparação em andamento.
+
+Documentação oficial: docs/04_VERSION_1_1.md.
+
+Branch de desenvolvimento: release/1.1.
+
+Objetivo: melhorar a usabilidade, preservar rascunhos,
+simplificar a organização e permitir recuperação de PIN individual.
+
+Próxima fase: 1.1.01 — Correção da inatividade e digitação.
+
+Nenhuma alteração funcional ou migration de produção
+foi realizada nesta fase.
+
+### Fase 1.1.01 — Atividade e ambiente de desenvolvimento
+
+- Commit 82fb169 enviado à branch release/1.1.
+- Formatação, lint, TypeScript e Expo Doctor (20/20) aprovados antes do commit.
+- Tempo de inatividade configurável e atividade de digitação implementados.
+- Ambiente DEV separado do APK de produção; porta de desenvolvimento padronizada em 8082.
+- Digitação contínua e bloqueio real após inatividade confirmados novamente na fase 1.1.02A.
+
+### Fase 1.1.02 — Rascunhos protegidos
+
+#### 1.1.02A — Novos pensamentos
+
+Estado: 14/14 testes Android aprovados em 21/12/2026.
+
+- Rascunho criptografado localmente no SecureStore, isolado por conta.
+- Retomada mediante PIN padrão; PIN individual nunca persistido no rascunho.
+- Bloqueio, descarte, sucesso da gravação definitiva e isolamento validados.
+
+#### 1.1.02B — Edições e Projetos
+
+Estado: 18/18 testes Android aprovados em 21/12/2026.
+
+- Rascunhos por conta, área, registro ou contexto de criação.
+- Edição de pensamentos e criação/edição de pastas, projetos e ideias.
+- Autorização individual preservada; sessão de Projetos sem repetição desnecessária de PIN.
+- Comparação explícita de versões quando o registro muda desde o início da edição.
+- Nova leitura antes da gravação de uma edição; a verificação ainda não é atômica no servidor.
+- Proteger definitivamente contra concorrência entre dispositivos na fase 1.1.03, com
+  comparação de versão dentro da própria operação de escrita.
+- Limite local provisório mantido; falhas não são tratadas como salvamento confirmado.
+- Nenhuma migration ou nova dependência nesta entrega.
+- Testes simulados do armazenamento: 12/12 aprovados; não substituem os testes no Android.
+
+### Encerramento da fase 1.1.02
+
+- Testes Android da etapa A: 14/14 aprovados.
+- Testes Android da etapa B: 18/18 aprovados.
+- Total: 32/32 testes funcionais aprovados.
+- Testes simulados do armazenamento: 12/12 aprovados.
+- Rascunhos protegidos na criação e edição.
+- Recuperação após bloqueio validada.
+- Isolamento entre contas validado.
+- Comparação de versões validada.
+- Nenhuma alteração no banco de produção.
+- Nenhuma dependência adicional.
+
+Estado: fase funcionalmente concluída.
+
+Pendência para a fase 1.1.03:
+implementar a proteção atômica contra gravações
+simultâneas no servidor.
+
+Próxima fase: 1.1.03 — Banco de dados, migração
+e simplificação da estrutura.
+
+### Fase 1.1.03A — Comparação atômica de versões
+
+Estado: concluída em 21/12/2026.
+
+- Migration 0007 aditiva com RPCs de edição condicionadas ao updated_at original.
+- Autorização por PIN e isolamento por usuário preservados.
+- Conflitos retornam erro explícito sem substituir o conteúdo no servidor.
+- O aplicativo mantém o rascunho até a confirmação da gravação.
+- Testes SQL no Supabase DEV: 12/12 aprovados.
+- Testes Android: 10/10 aprovados.
+- Ambiente Supabase DEV separado da produção.
+- RLS habilitado nas sete tabelas privadas.
+- Validar exclusivamente em banco de desenvolvimento separado da produção.
+- As RPCs antigas continuam disponíveis para a versão 1.0; ainda permitem
+  gravação sem versão. A proteção nessa entrega vale para os novos fluxos.
+- Nenhuma alteração na estrutura de organização ou nos dados existentes.
+
+Próxima etapa: 1.1.03B — modelo de pastas simples,
+migração dos registros legados e estratégia de compatibilidade.
+
+### Fase 1.1.03B — Modelo de pastas simples e preparação da migração
+
+Estado: concluída no DEV em 21/12/2026.
+
+- Migration 0008: estrutura privada de pastas e entradas com área obrigatória,
+  pasta opcional, PIN individual opcional, data, prévia e favorito.
+- Migração transacional de preparação com verificação de contagem, conteúdo,
+  hashes, datas, propriedade e vínculos; sem alteração dos registros legados.
+- Projetos viram pastas com nome composto; pastas antigas vazias permanecem;
+  descrições não vazias tornam-se entradas próprias. Identificadores de
+  pensamentos, ideias e projetos são preservados; entradas de descrição
+  e pastas vazias recebem IDs novos rastreáveis pela origem.
+- Prévia de pensamentos com PIN individual e descrições antigas inicia oculta;
+  demais entradas mantêm a configuração padrão de prévia habilitada.
+- Isolamento por conta e área no banco, RLS e nenhuma RPC de cliente nova.
+- Enquanto a nova interface não estiver pronta, o legado continua como única
+  fonte oficial editável; a cópia privada pode ficar desatualizada.
+- Ativação futura exigirá uma nova cópia consistente, bloqueio das escritas
+  legadas e mudança de fonte em uma única transação; a rotina de reconstrução
+  não é permitida depois da ativação.
+- SQL: 27/27 aprovados (15 de armazenamento e 12 de regressão).
+- Android: 4/4 aprovados.
+- Não executar a migration em produção nesta etapa.
+
+### Fase 1.1.04A — APIs protegidas
+
+Estado: concluída e validada no DEV.
+
+- Migration 0009 aplicada com sucesso.
+- Novas APIs: 27/27 testes aprovados.
+- Regressão de armazenamento: 15/15 aprovados.
+- Regressão de concorrência: 12/12 aprovados.
+- Android: 5/5 testes de compatibilidade aprovados.
+- Total: 59/59 testes aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Modelo legado permanece ativo durante a preparação.
+- Produção preservada.
+
+Próxima etapa: 1.1.04B — interface unificada.
+
+### Fase 1.1.04B — Interface unificada
+
+Estado: ativada no DEV; Android 20/20 aprovados em 21/12/2026, antes do ajuste de listagem. Validação complementar: 4/4 aprovados.
+
+- Interface compartilhada de Pensamentos e Projetos, pastas simples e textos avulsos.
+- Tela principal exibe somente pastas e textos avulsos; textos vinculados e suas prévias aparecem somente dentro da pasta correspondente.
+- Ajuste de listagem exclusivamente visual; sem alteração das permissões ou das APIs.
+- Expo Doctor: 20/20 aprovados; testes simulados da API: 6/6 aprovados.
+- Ativação no DEV confirmada: modelo ativo e cópia criada.
+- Listagem com nomes mascarados e prévias fornecidas pela API.
+- PIN universal por aba; PIN individual na abertura de registros protegidos.
+- Criação, edição, exclusão e movimentação dentro da mesma área.
+- Rascunhos protegidos em novos slots por conta, área e registro; não persistir PIN.
+- Ativação exclusivamente no Supabase DEV, após resolver rascunhos legados.
+- Variável EXPO_PUBLIC_V11_VAULT_ENABLED=true habilita a interface apenas com a URL DEV.
+- Sem nova migration ou dependência; reutiliza as migrations 0008 e 0009.
+- A interface antiga permanece no código, mas não deve ser usada no DEV após a ativação.
+- Assinatura visual, recuperação individual, busca, favoritos e transferências entre áreas permanecem pendentes.
+
+Não ativar o modelo 1.1 em produção nesta etapa.
+
+### Encerramento da fase 1.1.04B
+
+- Android: 24/24 testes aprovados.
+- Testes simulados: 6/6 aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Interface unificada validada no DEV.
+- Organização por pastas aprovada.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.04C — assinatura visual.
+
+### Fase 1.1.04C — Assinatura visual
+
+Estado: opção A aprovada pelo criador; implementação concluída, Android 6/6 aprovado.
+
+- Rosa e tridente integrados, símbolo autoral sem pretensão de representar ponto riscado tradicional.
+- Marca decorativa estática, 14 × 16 unidades de layout, em violeta profundo (#403047), no canto superior direito da área segura de todas as telas navegáveis.
+- Por solicitação posterior do criador, inclui login, bloqueio, formulários, configurações e áreas de conteúdo; uma única camada global, sem dados privados. O carregamento inicial de fontes e os diálogos nativos não são telas navegáveis.
+- Sem foco, anúncio por leitor de tela, ação oculta ou captura de eventos de toque pela marca.
+- Sem nova dependência, configuração nativa, mudança do ícone, migration ou acesso a dados.
+- Produção preservada. Próxima fase após aprovação: 1.1.05 — sessões e recuperação individual.
+
+### Encerramento da fase 1.1.04C
+
+- Android: 6/6 aprovados.
+- Assinatura global de rosa e tridente validada.
+- Privacidade e navegação preservadas.
+- Fase 1.1.04 concluída funcionalmente.
+- Próxima fase: 1.1.05 — sessões e recuperação individual.
+
+### Fase 1.1.05A — Recuperação individual no servidor
+
+Estado: implementação concluída e validada no DEV.
+
+- Migration 0010 adiciona a RPC de gestão do PIN individual, sem ativar novamente o armazenamento ou alterar a interface.
+- Permite adicionar/redefinir PIN individual, retornar ao PIN universal ou excluir explicitamente um registro com proteção individual.
+- Exige sessão válida da área, PIN universal atual a cada operação e versão esperada do registro. Aproveita o rate limiting existente.
+- Redefinir/definir PIN oculta a prévia. Remover PIN conserva a preferência de prévia.
+- A operação não devolve conteúdo nem autoriza a sua leitura; revoga autorizações individuais antigas após a alteração.
+- Executar 27 testes transacionais de recuperação exclusivamente no DEV já ativo. Não executar novamente o ensaio de ativação da migration 0009.
+- Próxima entrega planejada: 1.1.05B — interface de recuperação e gestão do PIN; depois, revisão do ciclo de vida das sessões.
+
+Não aplicar em produção nesta etapa.
+
+### Encerramento da fase 1.1.05A
+
+- SQL: 27/27 aprovados.
+- Android: 4/4 aprovados.
+- Expo Doctor: 20/20 aprovados.
+- Migration 0010 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05B — interface de recuperação individual.
+
+### Fase 1.1.05B — Interface de recuperação individual
+
+Estado: implementação concluída e validada no DEV.
+
+- Opção discreta "Esqueci meu PIN individual" na tela de desbloqueio individual e "Gerenciar proteção" na leitura, em ambas as áreas.
+- O usuário escolhe a ação e informa o PIN universal atual na mesma operação atômica da migration 0010. Não existe autorização intermediária reutilizável.
+- Adicionar/redefinir exige confirmação de seis dígitos; remover conserva a preferência de prévia; exclusão exige confirmação específica do texto e do eventual rascunho local.
+- Após a alteração, voltar à lista sem abrir o conteúdo. Fechar a autorização individual antes de entrar no gerenciamento. Nenhum PIN persistido em rascunho; redefinição/remoção conservam rascunhos existentes e suas versões.
+- Conflitos retornam à lista atualizada sem tentar novamente; falhas de sessão/rede fecham o cofre. A exclusão confirmada pelo servidor tenta limpar o rascunho, sem reenviar a exclusão se a limpeza falhar.
+- Sem nova migration, dependência, alteração do modelo de sessões ou mudança em produção.
+
+Próxima etapa planejada: 1.1.05C — revisão das sessões, expiração e bloqueio.
+
+### Encerramento da fase 1.1.05B
+
+- Android: 16/16 aprovados.
+- Testes simulados: 13/13 aprovados.
+- Recuperação e gerenciamento individual validados.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.05C — sessões, expiração e bloqueio.
+
+### Fase 1.1.05C — Sessões, expiração e bloqueio
+
+Estado: implementação concluída e validada no DEV.
+
+- O limite local de segurança do cofre 1.1 permanece em 14 minutos sem atividade e 7h59 de duração absoluta, abaixo dos limites do servidor de 15 minutos e 8 horas. O temporizador configurável pode bloquear antes; zero desativa apenas este temporizador local.
+- Configurações explicitam os limites, sem alterar o comportamento da interface legada.
+- Relógio monotônico para expiração no cliente; atividade real é limitada a um envio a cada 30 segundos. Eventos antigos na fila ou respostas posteriores à expiração não renovam a autorização.
+- Bloqueio do layout invalida sincronamente a sessão e desbloqueios pendentes; perda de foco da aba encerra a autorização; abertura de outra aba revoga a sessão local anterior inclusive se falhar. No Android, perder foco do aplicativo também bloqueia (por exemplo, painel de notificações).
+- Falhas de RPC bloqueiam o cofre; uma operação enviada antes do bloqueio pode já ter sido confirmada pelo servidor. Encerramento remoto é best effort sem rede, com expiração server-side como limite. Sem heartbeat artificial ou detecção contínua de conectividade.
+- Sem alteração nas migrations, dados, dependências ou produção. Suite nova de validação transacional do ciclo de sessão no DEV ativo: 21 verificações. Testes simulados do cliente: 23/23 aprovados.
+
+Próxima etapa após aprovação: 1.1.06 — busca, favoritos, ordenação e organização.
+
+### Encerramento da fase 1.1.05C
+
+- SQL: 21/21 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 23/23 aprovados.
+- Sessões, expiração e bloqueios validados.
+- Produção preservada.
+- Fase 1.1.05 concluída funcionalmente.
+- Próxima etapa: 1.1.06.
+
+### Encerramento da fase 1.1.06A
+
+- SQL: 19/19 aprovados.
+- Android: 14/14 aprovados.
+- Testes simulados: 31/31 aprovados.
+- Favoritos persistentes validados.
+- Ordenação por criação e modificação validada.
+- Isolamento das listagens por pasta validado.
+- Proteção por PIN individual preservada.
+- Migration 0011 validada no DEV.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.06B — busca protegida.
+
+### Fase 1.1.06B — Busca protegida
+
+Estado: implementação preparada; validação real no DEV pendente.
+
+- Busca local, sem RPC de pesquisa, sobre as prévias autorizadas já retornadas por `v11_vault('list')`. Ignora maiúsculas e acentos; corresponde literalmente ao texto da prévia. Prévia oculta não participa de buscas não vazias, nem pelo rótulo de ocultação.
+- O filtro respeita a pasta atual, favoritos e ordenação. Pastas permanecem visíveis para navegação e seus nomes não são pesquisados; não há busca global nem pesquisa do conteúdo integral ou de dados não exibidos.
+- Consulta mantida apenas em memória, apagada ao bloquear, trocar de aba ou navegar entre pastas. Sem histórico, logs, sugestões da aplicação ou preenchimento automático solicitado. Teclados de terceiros continuam fora do controle do aplicativo.
+- A validação do cliente rejeita prévias visíveis maiores que o contrato de 20 caracteres do PostgreSQL mais o marcador de truncamento. A listagem continua submetida aos controles da sessão existentes; uma atualização de outra sessão só é refletida após recarregar a lista ou desbloquear novamente.
+- Sem migration ou dependência nova. Suite de regressão `supabase/tests/v11_search_privacy.sql`: 12 verificações do contrato server-side no DEV ativo. Testes simulados: 40/40 aprovados. Android e SQL reais pendentes; produção preservada.
+
+### Encerramento da fase 1.1.06B
+
+- SQL: 12/12 aprovados.
+- Android: 16/16 aprovados.
+- Testes simulados: 40/40 aprovados.
+- Busca protegida validada.
+- Pesquisa insensível a acentos e maiúsculas validada.
+- Integração com favoritos e ordenação validada.
+- Isolamento dos textos por pasta preservado.
+- Proteção das prévias ocultas preservada.
+- Descarte da pesquisa após bloqueio validado.
+- Sem novas migrations ou dependências.
+- Produção preservada.
+- Estado: concluída funcionalmente.
+- Próxima etapa: 1.1.06C — transferências entre áreas.
+
+### Encerramento das fases 1.1.06C e 1.1.07
+
+Data: 21/12/2026
+
+- SQL: 111/111 aprovados no DEV.
+- Android: 20/20 aprovados.
+- Testes automatizados: 50/50 aprovados na cópia de desenvolvimento.
+- Transferências entre áreas validadas.
+- Migration 0012 validada.
+- Regressões funcionais não identificadas nos testes executados.
+- Seis vulnerabilidades de dependências corrigidas.
+- Auditoria de produção sem vulnerabilidades conhecidas detectadas.
+- Expo SDK preservado.
+- Bundle Android exportado com sucesso.
+- Ambiente de produção preservado.
+- Estado: validação funcional concluída no DEV.
+- Próxima etapa: preparação e publicação da versão 1.1.0 em produção.
+
+### Homologação de produção e encerramento técnico da 1.1.08
+
+Data: 22/12/2026.
+
+| Verificação                                  | Resultado       |
+| -------------------------------------------- | --------------- |
+| Build Android de produção                    | Concluído       |
+| Package e assinatura compatíveis com a 1.0.0 | Aprovados       |
+| versionCode                                  | 2 (anterior: 1) |
+| Backup pré-cutover e checksums               | Verificados     |
+| Restauração isolada e ensaio de migração     | Aprovados       |
+| Migrations 0007–0012 em produção             | 6/6             |
+| Marcadores do preflight após preparação      | 9/9             |
+| Integridade dos registros legados            | Aprovada        |
+| Ativação transacional da 1.1                 | Confirmada      |
+| Auditoria SQL de segurança em produção       | 8/8             |
+| Homologação funcional Android em produção    | 20/20           |
+
+A versão 1.1.0 está ativa e homologada em produção. A atualização sobre a versão anterior foi validada sem desinstalar o aplicativo. Os dados legados foram preservados e as APIs antigas foram bloqueadas. A atualização para 1.1.0 é obrigatória para acessar o backend migrado.
+
+O histórico de migrations da produção foi controlado manualmente; não executar `supabase db push`, reaplicar migrations ou repetir o cutover sem uma nova análise do ambiente. Não restaurar backups antigos indiscriminadamente após novas escritas.
+
+O APK final está aprovado para distribuição. A publicação no GitHub Releases depende da conclusão do merge, da tag `v1.1.0` e do envio do APK verificado. A tag e a release anteriores devem permanecer preservadas.

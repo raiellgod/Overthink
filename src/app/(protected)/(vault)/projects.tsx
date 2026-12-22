@@ -1,3 +1,5 @@
+import { V11VaultScreen } from '@/components/vault/v11-vault-screen';
+import { v11VaultEnabled } from '@/services/v11-vault.service';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 
 import {
@@ -24,8 +26,11 @@ import {
   View,
 } from 'react-native';
 
+import { useVaultActivity } from '@/contexts/vault-activity';
+
 import { AuthButton, AuthScreen } from '@/components/auth/auth-ui';
 
+import { RecordDraftGate } from '@/components/drafts/record-draft-gate';
 import { ProjectForm, type FormType, type FormValues } from '@/components/projects/project-form';
 
 import { PinPrompt, StatePanel } from '@/components/ui/protected-ui';
@@ -34,6 +39,9 @@ import { IdeaTransferForm } from '@/components/transfers/transfer-form';
 
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
+
+import { useAuth } from '@/providers/auth-provider';
+import { recordDraftStorage } from '@/services/draft-storage.service';
 
 import { PrivacyError } from '@/services/privacy.service';
 
@@ -105,7 +113,9 @@ type Screen =
       type: FormType;
       location: Location;
       initialValues?: Partial<FormValues>;
-      save: (values: FormValues, pin: string) => Promise<void>;
+      draftSlot: string;
+      baseVersion: string | null;
+      save: (values: FormValues, pin: string, isCurrent: () => boolean) => Promise<void>;
     }
   | {
       kind: 'confirm';
@@ -155,6 +165,10 @@ function listPrompt(location: Location): Screen {
   }
 }
 
+function ensureCurrent(isCurrent: () => boolean) {
+  if (!isCurrent()) throw new PrivacyError('Sessão encerrada.');
+}
+
 function formatDate(value: string) {
   return new Date(value).toLocaleString('pt-BR', {
     day: '2-digit',
@@ -168,10 +182,18 @@ function formatDate(value: string) {
 export default function ProjectsPage() {
   const focused = useIsFocused();
 
-  return focused ? <ProjectsContent /> : null;
+  const { user } = useAuth();
+
+  if (!focused || !user) return null;
+  return v11VaultEnabled ? (
+    <V11VaultScreen key={user.id} accountId={user.id} area="projects" />
+  ) : (
+    <ProjectsContent key={user.id} accountId={user.id} />
+  );
 }
 
-function ProjectsContent() {
+function ProjectsContent({ accountId }: { accountId: string }) {
+  const registerActivity = useVaultActivity();
   const [screen, setRawScreen] = useState<Screen>({
     kind: 'locked',
   });
@@ -232,6 +254,11 @@ function ProjectsContent() {
           }
 
           if (!isCurrent()) return;
+
+          if (result.kind === 'locked') {
+            lock(result.message);
+            return;
+          }
 
           setRawScreen(result);
         } catch (error) {
@@ -326,6 +353,8 @@ function ProjectsContent() {
       title: 'Nova pasta',
       type: 'folder',
       location: foldersLocation,
+      draftSlot: 'projects.folder.new',
+      baseVersion: null,
       save: (values, pin) => projectService.createFolder(values.name, pin),
     });
   }
@@ -350,10 +379,15 @@ function ProjectsContent() {
           title: 'Editar pasta',
           type: 'folder',
           location: foldersLocation,
+          draftSlot: `projects.folder.edit.${id}`,
+          baseVersion: current.updated_at,
           initialValues: {
             name: current.name,
           },
-          save: (values, newPin) => projectService.updateFolder(id, values.name, newPin),
+          save: async (values, newPin, isCurrent) => {
+            ensureCurrent(isCurrent);
+            await projectService.updateFolder(id, values.name, newPin, current.updated_at);
+          },
         };
       },
     });
@@ -375,6 +409,8 @@ function ProjectsContent() {
       title: 'Novo projeto',
       type: 'project',
       location,
+      draftSlot: `projects.project.new.${location.folderId}`,
+      baseVersion: null,
       save: (values, pin) =>
         projectService.createProject(location.folderId, values.name, values.description, pin),
     });
@@ -415,12 +451,22 @@ function ProjectsContent() {
           title: 'Editar projeto',
           type: 'project',
           location,
+          draftSlot: `projects.project.edit.${id}`,
+          baseVersion: item.updated_at,
           initialValues: {
             name: item.name,
             description: item.description,
           },
-          save: (values, newPin) =>
-            projectService.updateProject(id, values.name, values.description, newPin),
+          save: async (values, newPin, isCurrent) => {
+            ensureCurrent(isCurrent);
+            await projectService.updateProject(
+              id,
+              values.name,
+              values.description,
+              newPin,
+              item.updated_at,
+            );
+          },
         };
       },
     });
@@ -442,6 +488,8 @@ function ProjectsContent() {
       title: 'Nova ideia',
       type: 'idea',
       location,
+      draftSlot: `projects.idea.new.${location.projectId}`,
+      baseVersion: null,
       save: (values, pin) => projectService.createIdea(location.projectId, values.content, pin),
     });
   }
@@ -482,10 +530,15 @@ function ProjectsContent() {
           title: 'Editar ideia',
           type: 'idea',
           location,
+          draftSlot: `projects.idea.edit.${id}`,
+          baseVersion: item.updated_at,
           initialValues: {
             content: item.content,
           },
-          save: (values, newPin) => projectService.updateIdea(id, values.content, newPin),
+          save: async (values, newPin, isCurrent) => {
+            ensureCurrent(isCurrent);
+            await projectService.updateIdea(id, values.content, newPin, item.updated_at);
+          },
         };
       },
     });
@@ -553,29 +606,66 @@ function ProjectsContent() {
   }
 
   if (screen.kind === 'form') {
-    const { title, type, location, initialValues, save } = screen;
+    const { title, type, location, initialValues, save, draftSlot, baseVersion } = screen;
 
     return (
-      <ProjectForm
-        key={title}
-        title={title}
-        type={type}
-        initialValues={initialValues}
-        onCancel={() => openList(location)}
-        onSubmit={(values) => {
-          Keyboard.dismiss();
-
-          setScreen({
-            kind: 'prompt',
-            title: 'Confirmar salvamento',
-            verify: async (pin) => {
-              await save(values, pin);
-
-              return listPrompt(location);
-            },
-          });
+      <RecordDraftGate
+        key={draftSlot}
+        accountId={accountId}
+        slot={draftSlot}
+        baseVersion={baseVersion}
+        serverValues={{
+          name: initialValues?.name ?? '',
+          description: initialValues?.description ?? '',
+          content: initialValues?.content ?? '',
         }}
-      />
+        onCancel={() => openList(location)}
+      >
+        {(draft) => (
+          <ProjectForm
+            title={title}
+            type={type}
+            initialValues={draft.initialValues}
+            draftStatus={draft.status}
+            busy={draft.busy}
+            error={draft.error}
+            onDraftChange={draft.onChange}
+            onDiscard={draft.onDiscard}
+            onCancel={() => openList(location)}
+            onSubmit={(values) => {
+              Keyboard.dismiss();
+
+              setScreen({
+                kind: 'prompt',
+                title: 'Confirmar salvamento',
+                verify: async (pin) => {
+                  const request = generation.current;
+                  const isCurrent = () =>
+                    generation.current === request &&
+                    pinRef.current === pin &&
+                    AppState.currentState === 'active';
+
+                  if (!isCurrent()) throw new PrivacyError('Sessão encerrada.');
+
+                  const cleaned = await recordDraftStorage.saveConfirmed(accountId, draftSlot, () =>
+                    save(values, pin, isCurrent),
+                  );
+
+                  if (!cleaned) {
+                    return {
+                      kind: 'locked',
+                      message:
+                        'Registro salvo, mas o rascunho não foi removido. Não salve a mesma cópia novamente.',
+                    };
+                  }
+
+                  return listPrompt(location);
+                },
+              });
+            }}
+          />
+        )}
+      </RecordDraftGate>
     );
   }
 
@@ -617,7 +707,7 @@ function ProjectsContent() {
     };
 
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader title={item.name} onBack={() => openList(location)} />
 
         <Text style={styles.date}>Criado em {formatDate(item.created_at)}</Text>
@@ -677,7 +767,7 @@ function ProjectsContent() {
     const { item, location } = screen;
 
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader title="Ideia" onBack={() => openList(location)} />
 
         <Text style={styles.date}>{formatDate(item.created_at)}</Text>
@@ -706,7 +796,7 @@ function ProjectsContent() {
 
   if (screen.kind === 'folders') {
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader title="Pastas" onBack={lock} onAdd={createFolder} addLabel="Criar pasta" />
 
         {screen.items.length === 0 && (
@@ -740,7 +830,7 @@ function ProjectsContent() {
     const { location, items } = screen;
 
     return (
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
         <PageHeader
           title="Projetos"
           onBack={() => openList(foldersLocation)}
@@ -773,7 +863,7 @@ function ProjectsContent() {
   const { location, items } = screen;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} onScrollBeginDrag={registerActivity}>
       <PageHeader
         title="Ideias"
         onBack={() =>

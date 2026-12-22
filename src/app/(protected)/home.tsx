@@ -1,3 +1,4 @@
+import { v11VaultEnabled } from '@/services/v11-vault.service';
 import { router, useFocusEffect } from 'expo-router';
 import * as ScreenCapture from 'expo-screen-capture';
 import { useCallback, useRef, useState } from 'react';
@@ -6,6 +7,7 @@ import {
   AppState,
   Keyboard,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -20,6 +22,13 @@ import {
 } from '@/components/auth/auth-ui';
 import { colors } from '@/constants/colors';
 import { useAuth } from '@/providers/auth-provider';
+import {
+  DEFAULT_INACTIVITY_MINUTES,
+  INACTIVITY_OPTIONS,
+  readInactivityMinutes,
+  saveInactivityMinutes,
+  type InactivityMinutes,
+} from '@/services/inactivity-settings.service';
 import { PrivacyError, privacyService } from '@/services/privacy.service';
 
 type Mode =
@@ -36,6 +45,8 @@ export default function HomePage() {
   const [confirmation, setConfirmation] = useState('');
   const [recoveryCode, setRecoveryCode] = useState('');
   const [generatedCode, setGeneratedCode] = useState('');
+
+  const [minutes, setMinutes] = useState<InactivityMinutes>(DEFAULT_INACTIVITY_MINUTES);
 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -139,10 +150,14 @@ export default function HomePage() {
 
       await ScreenCapture.preventScreenCaptureAsync('overthink-privacy');
 
-      const configured = await privacyService.getStatus();
+      const [configured, savedMinutes] = await Promise.all([
+        privacyService.getStatus(),
+        readInactivityMinutes(),
+      ]);
 
       if (!isCurrent()) return;
 
+      setMinutes(savedMinutes);
       setMode(configured ? 'menu' : 'setup');
     }, true);
   }, [clearFields, run]);
@@ -259,6 +274,15 @@ export default function HomePage() {
     });
   }
 
+  async function changeInactivity(next: InactivityMinutes) {
+    await run(async (isCurrent) => {
+      await saveInactivityMinutes(next);
+      if (!isCurrent()) return;
+      setMinutes(next);
+      setMessage('Tempo de bloqueio salvo neste aparelho.');
+    });
+  }
+
   async function handleSignOut() {
     await run(async () => {
       clearFields();
@@ -312,6 +336,40 @@ export default function HomePage() {
         {mode === 'menu' && (
           <>
             <Text style={styles.status}>PIN padrão configurado</Text>
+
+            <Text style={styles.status}>Bloqueio por inatividade do cofre</Text>
+            <View style={styles.options}>
+              {INACTIVITY_OPTIONS.map((option) => {
+                const selected = minutes === option;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected, disabled: busy }}
+                    disabled={busy}
+                    onPress={() => void changeInactivity(option)}
+                    style={[styles.option, selected && styles.optionSelected]}
+                  >
+                    <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
+                      {option === 0
+                        ? v11VaultEnabled
+                          ? 'Sem temporizador local'
+                          : 'Somente ao sair'
+                        : option + ' min'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.optionText}>
+              Minimizar, apagar a tela e bloquear manualmente continuam protegendo o cofre.
+            </Text>
+            {v11VaultEnabled && (
+              <Text style={styles.optionText}>
+                O servidor encerra a autorização após 15 minutos sem atividade informada ou 8 horas
+                no total. O aplicativo pode bloquear antes (14 min / 7h59) por segurança.
+              </Text>
+            )}
 
             <AuthButton
               label="Voltar ao cofre"
@@ -443,6 +501,28 @@ const styles = StyleSheet.create({
     color: colors.accent,
     fontSize: 16,
     fontWeight: '600',
+  },
+  options: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  option: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+  },
+  optionSelected: {
+    backgroundColor: colors.accent,
+  },
+  optionText: {
+    color: colors.text,
+    fontSize: 14,
+  },
+  optionTextSelected: {
+    color: colors.background,
   },
   recoveryBox: {
     backgroundColor: colors.surface,

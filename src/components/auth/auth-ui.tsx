@@ -5,19 +5,27 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   type TextInputProps,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ActivityTextInput } from '@/components/ui/activity-text-input';
+import { useVaultActivity } from '@/contexts/vault-activity';
+
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 
 export function AuthScreen({ children }: { children: ReactNode }) {
+  const registerActivity = useVaultActivity();
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        onScrollBeginDrag={registerActivity}
+      >
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -38,7 +46,7 @@ export function AuthInput({ label, ...props }: TextInputProps & { label: string 
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
+      <ActivityTextInput
         {...props}
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}

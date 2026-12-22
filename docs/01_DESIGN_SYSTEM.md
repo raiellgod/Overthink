@@ -1,4 +1,4 @@
-# Design system 1.0
+# Design system — histórico 1.0 e identidade 1.1
 
 Tema exclusivamente escuro. Inter; ícones Lucide. StyleSheet nativo. Palavra-marca `overthink.`; sem logo final nesta fase.
 
@@ -18,3 +18,11 @@ Telas: login/cadastro/recuperação; configuração inicial de PIN de privacidad
 ## Prioridade de implementação
 
 Componentes mínimos reutilizáveis (botão, campo, card bloqueado, modal PIN, estado vazio/erro/loading). Sem trabalho de branding adicional ou animações antes do APK. Validar a proteção em aparelho real; protótipos não contam como testes.
+
+## Identidade visual aprovada na 1.1.0
+
+- Novo ícone do Overthink: cérebro estilizado com espiral e tons de roxo, aprovado para a versão 1.1.0.
+- Ícone adaptativo Android com camadas próprias, incluindo versão monocromática para o sistema.
+- Tela de abertura alinhada à nova identidade: fundo `#160625`, símbolo central e largura de imagem configurada em 160 dp.
+- Tema exclusivamente escuro e tipografia Inter preservados. A nova paleta de branding não substitui automaticamente os tokens da interface.
+- Os fluxos e regras de privacidade da 1.1 estão em [04_VERSION_1_1.md](04_VERSION_1_1.md), que prevalece sobre as descrições históricas acima.
