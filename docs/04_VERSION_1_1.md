@@ -1,10 +1,10 @@
 # Overthink 1.1.0 — Privacidade sem atrito
 
 Data de aprovação: 19/12/2026.
-Estado: planejamento aprovado; implementação em andamento.
+Estado: implementação concluída e homologada em produção em 22/12/2026; APK aprovado para publicação.
 Base: 1.0.0 (tag preservada); desenvolvimento em branch `release/1.1`.
 
-Este documento prevalece sobre as regras da 1.0 exclusivamente para a versão 1.1. Os documentos anteriores preservam o histórico do produto. A interface continua em português brasileiro, exclusivamente escura, com a identidade visual atual.
+Este documento prevalece sobre as regras da 1.0 exclusivamente para a versão 1.1. Os documentos anteriores preservam o histórico do produto. A interface continua em português brasileiro, exclusivamente escura, com a identidade visual atualizada no ícone e na tela de abertura.
 
 ## 1. Decisões aprovadas
 
@@ -104,17 +104,17 @@ Definir compatibilidade da 1.0: testar APIs existentes durante a transição e e
 
 ## 6. Roadmap e critérios de conclusão
 
-| Fase   | Entrega                                                 | Estimativa | Estado                   |
-| ------ | ------------------------------------------------------- | ---------- | ------------------------ |
-| 1.1.00 | Documentação e preparação                               | 30 min     | Planejamento aprovado    |
-| 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Commit realizado         |
-| 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída funcionalmente |
-| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Concluída no DEV         |
-| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Concluída                |
-| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Concluída                |
-| 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Em andamento             |
-| 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Em validação             |
-| 1.1.08 | Documentação, APK e release                             | 1 h        | Preparada                |
+| Fase   | Entrega                                                 | Estimativa | Estado                          |
+| ------ | ------------------------------------------------------- | ---------- | ------------------------------- |
+| 1.1.00 | Documentação e preparação                               | 30 min     | Concluída                       |
+| 1.1.01 | Temporizador e atividade de digitação                   | 1 h        | Concluída                       |
+| 1.1.02 | Rascunhos protegidos e retomada                         | 1h30–2h30  | Concluída                       |
+| 1.1.03 | Banco, migração e compatibilidade                       | 2 h        | Concluída                       |
+| 1.1.04 | Interface unificada, pastas simples e assinatura visual | 2–3 h      | Concluída                       |
+| 1.1.05 | Sessões e recuperação individual                        | 1h30–2h30  | Concluída                       |
+| 1.1.06 | Busca, favoritos, ordenação e organização               | 1–2 h      | Concluída                       |
+| 1.1.07 | Testes de regressão e segurança                         | 1h30–2h    | Concluída                       |
+| 1.1.08 | Documentação, APK e release                             | 1 h        | Homologada; publicação pendente |
 
 Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de builds e eventuais ajustes de migração. Reestimar ao concluir a fase 1.1.03.
 
@@ -139,11 +139,13 @@ Estimativa total inicial: 12–16h30 de trabalho ativo, sem contar espera de bui
 
 ## 7. Fluxo de desenvolvimento
 
+Os registros de fase são históricos; a homologação final de produção consta ao final deste documento.
+
 Usar pnpm, VS Code, Git Bash, commits em inglês e documentação PT-BR. Trabalhar em release/1.1; não modificar main ou publicar produção sem aprovação. Antes de cada commit, executar as verificações aplicáveis, verificar .env ignorado, executar git add . e revisar git status/diff staged. Atualizar docs/03_DEV_STATE.md ao final das fases; não declarar implementação aprovada sem testes reais.
 
 Fase concluída: 1.1.03A — comparação atômica de versões (SQL 12/12 e Android 10/10 aprovados).
 
-Fase atual: 1.1.03B — estrutura privada e preparação da migração (validação pendente).
+Registro histórico da fase: 1.1.03B — estrutura privada e preparação da migração (validação pendente).
 
 Próxima etapa: 1.1.04 — APIs, interface unificada e ativação controlada no DEV.
 
@@ -179,7 +181,7 @@ Fase concluída: 1.1.04A — APIs protegidas (SQL 54/54 e Android 5/5 aprovados)
 
 Fase concluída: 1.1.03B — SQL 27/27 e Android 4/4 aprovados.
 
-Fase atual: 1.1.04B — interface compartilhada ativada no DEV; Android 20/20 aprovados. Ajuste final de listagem por pasta aprovado: 4/4 testes complementares. Próxima etapa: 1.1.04C — assinatura visual.
+Registro histórico da fase: 1.1.04B — interface compartilhada ativada no DEV; Android 20/20 aprovados. Ajuste final de listagem por pasta aprovado: 4/4 testes complementares. Próxima etapa: 1.1.04C — assinatura visual.
 
 Antes da ativação, resolver os rascunhos legados de todas as contas e dispositivos DEV, encerrar clientes antigos e preservar backup dos dados importantes. Os novos slots não retomam automaticamente rascunhos legados. Ativar somente no DEV com a rotina administrativa da migration 0009. Após a ativação, iniciar o cliente com EXPO_PUBLIC_V11_VAULT_ENABLED=true e a URL DEV. Não retornar ao modelo legado após escritas novas sem reconciliação. Produção permanece inalterada.
 
@@ -286,3 +288,27 @@ Data: 21/12/2026
 - Ambiente de produção preservado.
 - Estado: validação funcional concluída no DEV.
 - Próxima etapa: preparação e publicação da versão 1.1.0 em produção.
+
+### Homologação de produção e encerramento técnico da 1.1.08
+
+Data: 22/12/2026.
+
+| Verificação                                  | Resultado       |
+| -------------------------------------------- | --------------- |
+| Build Android de produção                    | Concluído       |
+| Package e assinatura compatíveis com a 1.0.0 | Aprovados       |
+| versionCode                                  | 2 (anterior: 1) |
+| Backup pré-cutover e checksums               | Verificados     |
+| Restauração isolada e ensaio de migração     | Aprovados       |
+| Migrations 0007–0012 em produção             | 6/6             |
+| Marcadores do preflight após preparação      | 9/9             |
+| Integridade dos registros legados            | Aprovada        |
+| Ativação transacional da 1.1                 | Confirmada      |
+| Auditoria SQL de segurança em produção       | 8/8             |
+| Homologação funcional Android em produção    | 20/20           |
+
+A versão 1.1.0 está ativa e homologada em produção. A atualização sobre a versão anterior foi validada sem desinstalar o aplicativo. Os dados legados foram preservados e as APIs antigas foram bloqueadas. A atualização para 1.1.0 é obrigatória para acessar o backend migrado.
+
+O histórico de migrations da produção foi controlado manualmente; não executar `supabase db push`, reaplicar migrations ou repetir o cutover sem uma nova análise do ambiente. Não restaurar backups antigos indiscriminadamente após novas escritas.
+
+O APK final está aprovado para distribuição. A publicação no GitHub Releases depende da conclusão do merge, da tag `v1.1.0` e do envio do APK verificado. A tag e a release anteriores devem permanecer preservadas.

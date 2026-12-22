@@ -1,17 +1,17 @@
-# Overthink — Estado de desenvolvimento 1.0
+# Overthink — Estado de desenvolvimento
 
-Última atualização: 18/12/2026.
+Última atualização: 22/12/2026.
 
 ## Estado geral
 
-- Versão validada: 1.0.0.
+- Versão validada: 1.1.0.
 - Plataforma: Android.
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Estado: versão 1.0.0 validada para lançamento.
+- Estado: 1.1.0 ativa e homologada em produção (20/20 testes Android); APK aprovado para publicação.
 
-## Cronograma de desenvolvimento
+## Cronograma de desenvolvimento da 1.0.0 (histórico)
 
 | Fase | Entrega                                       | Estado    |
 | ---- | --------------------------------------------- | --------- |
@@ -491,6 +491,8 @@ dos testes finais da versão 1.0.0.
 
 Data de início: 19/12/2026.
 
+Os registros de fase abaixo são históricos e refletem o estado de cada etapa na data de execução. O resultado consolidado de produção consta no encerramento ao final do documento.
+
 ### Fase 1.1.00 — Planejamento
 
 Estado: Planejamento aprovado, preparação em andamento.
@@ -799,3 +801,27 @@ Data: 21/12/2026
 - Ambiente de produção preservado.
 - Estado: validação funcional concluída no DEV.
 - Próxima etapa: preparação e publicação da versão 1.1.0 em produção.
+
+### Homologação de produção e encerramento técnico da 1.1.08
+
+Data: 22/12/2026.
+
+| Verificação                                  | Resultado       |
+| -------------------------------------------- | --------------- |
+| Build Android de produção                    | Concluído       |
+| Package e assinatura compatíveis com a 1.0.0 | Aprovados       |
+| versionCode                                  | 2 (anterior: 1) |
+| Backup pré-cutover e checksums               | Verificados     |
+| Restauração isolada e ensaio de migração     | Aprovados       |
+| Migrations 0007–0012 em produção             | 6/6             |
+| Marcadores do preflight após preparação      | 9/9             |
+| Integridade dos registros legados            | Aprovada        |
+| Ativação transacional da 1.1                 | Confirmada      |
+| Auditoria SQL de segurança em produção       | 8/8             |
+| Homologação funcional Android em produção    | 20/20           |
+
+A versão 1.1.0 está ativa e homologada em produção. A atualização sobre a versão anterior foi validada sem desinstalar o aplicativo. Os dados legados foram preservados e as APIs antigas foram bloqueadas. A atualização para 1.1.0 é obrigatória para acessar o backend migrado.
+
+O histórico de migrations da produção foi controlado manualmente; não executar `supabase db push`, reaplicar migrations ou repetir o cutover sem uma nova análise do ambiente. Não restaurar backups antigos indiscriminadamente após novas escritas.
+
+O APK final está aprovado para distribuição. A publicação no GitHub Releases depende da conclusão do merge, da tag `v1.1.0` e do envio do APK verificado. A tag e a release anteriores devem permanecer preservadas.

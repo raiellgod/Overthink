@@ -1,6 +1,8 @@
 # Overthink 1.1.0 — procedimento de release
 
-Estado: candidato a release; nenhuma ativação de produção autorizada por este documento.
+Estado em 22/12/2026: cutover concluído e homologação de produção aprovada (20/20). Publicação do APK no GitHub Releases pendente.
+
+As seções 1 a 4 registram o procedimento executado, não instruções para repetir a migração em produção. A etapa restante é a publicação.
 
 ## 1. DEV
 
@@ -59,3 +61,27 @@ Data: 21/12/2026
 - Ambiente de produção preservado.
 - Estado: validação funcional concluída no DEV.
 - Próxima etapa: preparação e publicação da versão 1.1.0 em produção.
+
+### Homologação de produção e encerramento técnico da 1.1.08
+
+Data: 22/12/2026.
+
+| Verificação                                  | Resultado       |
+| -------------------------------------------- | --------------- |
+| Build Android de produção                    | Concluído       |
+| Package e assinatura compatíveis com a 1.0.0 | Aprovados       |
+| versionCode                                  | 2 (anterior: 1) |
+| Backup pré-cutover e checksums               | Verificados     |
+| Restauração isolada e ensaio de migração     | Aprovados       |
+| Migrations 0007–0012 em produção             | 6/6             |
+| Marcadores do preflight após preparação      | 9/9             |
+| Integridade dos registros legados            | Aprovada        |
+| Ativação transacional da 1.1                 | Confirmada      |
+| Auditoria SQL de segurança em produção       | 8/8             |
+| Homologação funcional Android em produção    | 20/20           |
+
+A versão 1.1.0 está ativa e homologada em produção. A atualização sobre a versão anterior foi validada sem desinstalar o aplicativo. Os dados legados foram preservados e as APIs antigas foram bloqueadas. A atualização para 1.1.0 é obrigatória para acessar o backend migrado.
+
+O histórico de migrations da produção foi controlado manualmente; não executar `supabase db push`, reaplicar migrations ou repetir o cutover sem uma nova análise do ambiente. Não restaurar backups antigos indiscriminadamente após novas escritas.
+
+O APK final está aprovado para distribuição. A publicação no GitHub Releases depende da conclusão do merge, da tag `v1.1.0` e do envio do APK verificado. A tag e a release anteriores devem permanecer preservadas.

@@ -9,27 +9,30 @@ ideias sem expor seus conteúdos na interface do aplicativo.
 
 ## Informações do projeto
 
-| Informação    | Detalhe                             |
-| ------------- | ----------------------------------- |
-| Versão        | 1.1.0                               |
-| Plataforma    | Android                             |
-| Idioma        | Português brasileiro                |
-| Desenvolvedor | Raiel Godinho                       |
-| Estado        | 1.1.0 em validação; 1.0.0 publicada |
+| Informação    | Detalhe                      |
+| ------------- | ---------------------------- |
+| Versão        | 1.1.0                        |
+| Plataforma    | Android                      |
+| Idioma        | Português brasileiro         |
+| Desenvolvedor | Raiel Godinho                |
+| Estado        | 1.1.0 homologada em produção |
 
 ## Download
 
-A distribuição oficial do Overthink 1.0.0 é realizada
-por meio do GitHub Releases.
+A distribuição oficial é realizada pelo GitHub Releases.
 
-- [Overthink 1.0.0 — GitHub Release](https://github.com/raiellgod/Overthink/releases/tag/v1.0.0)
+- [Overthink 1.1.0 — release oficial](https://github.com/raiellgod/Overthink/releases/tag/v1.1.0)
+- [Overthink 1.0.0 — histórico](https://github.com/raiellgod/Overthink/releases/tag/v1.0.0)
+
+A versão 1.0.0 foi substituída: ela não acessa o conteúdo no backend migrado. Utilize a versão 1.1.0.
 
 ### Instalação
 
 1. Acesse a página da release.
 2. Baixe o arquivo APK disponível.
 3. Autorize a instalação, se solicitado pelo Android.
-4. Abra o Overthink e realize seu cadastro.
+4. Se já utiliza o Overthink 1.0.0, instale o novo APK sobre o anterior, sem desinstalar ou limpar os dados.
+5. Abra o Overthink e entre na sua conta ou realize seu cadastro.
 
 O aplicativo necessita de conexão com a internet
 para acessar os serviços do Supabase.
@@ -140,7 +143,10 @@ Overthink/
 │   ├── 00_PROJECT_OVERVIEW.md
 │   ├── 01_DESIGN_SYSTEM.md
 │   ├── 02_ARCHITECTURE.md
-│   └── 03_DEV_STATE.md
+│   ├── 03_DEV_STATE.md
+│   ├── 04_VERSION_1_1.md
+│   ├── 05_V11_VAULT_API.md
+│   └── 06_RELEASE_1_1.md
 ├── licenses/
 ├── scripts/
 ├── src/
@@ -154,6 +160,7 @@ Overthink/
 │   └── types/
 ├── supabase/
 │   ├── migrations/
+│   ├── release/
 │   └── tests/
 ├── .env.example
 ├── app.json
@@ -225,7 +232,7 @@ ao código do aplicativo e não devem conter segredos.
 
 Para configurar uma nova instância do banco de dados,
 utilize as migrations existentes em `supabase/migrations/`,
-seguindo sua ordem numérica.
+seguindo sua ordem numérica e o procedimento documentado. Não reaplique migrations ou scripts de cutover em uma produção já ativa.
 
 ### Iniciar o ambiente de desenvolvimento
 
@@ -275,7 +282,24 @@ pnpm audit --prod
 
 ## Testes e validação
 
-O histórico abaixo se refere à versão 1.0.0 já publicada. A aprovação final de 1.1.0 ainda depende da validação real no DEV e em produção.
+### Validação da versão 1.1.0
+
+Homologação concluída em 22/12/2026.
+
+| Verificação                            | Resultado |
+| -------------------------------------- | --------- |
+| SQL no DEV                             | 111/111   |
+| Testes automatizados no DEV            | 50/50     |
+| Android no DEV                         | 20/20     |
+| Migrations de produção                 | 6/6       |
+| Auditoria SQL de segurança em produção | 8/8       |
+| Android em produção                    | 20/20     |
+
+Backup verificado, restauração ensaiada, integridade dos dados legados confirmada e atualização do APK validada. Novo ícone e identidade visual do aplicativo aprovados.
+
+Em 21/12/2026, seis vulnerabilidades de dependências foram corrigidas; a auditoria das dependências de produção não detectou vulnerabilidades conhecidas naquele momento. Isso não constitui garantia de ausência de vulnerabilidades futuras.
+
+### Histórico de validação da versão 1.0.0
 
 A versão 1.0.0 passou por testes automatizados de segurança,
 testes de integração com a API e validações funcionais
@@ -331,7 +355,7 @@ Resultados:
 - Funcionamento independente do Metro: aprovado.
 - Testes finais de produção: 9/9 aprovados.
 
-### Risco residual de dependências
+### Histórico de risco residual de dependências da 1.0.0
 
 A auditoria realizada em 18/12/2026 identificou cinco alertas
 moderados em dependências indiretas:
@@ -349,8 +373,7 @@ Foi mantida a compatibilidade com as versões recomendadas
 pelo Expo, considerando que a atualização disponível do
 React Native SVG não elimina a cadeia vulnerável.
 
-Os alertas permanecem registrados como risco residual
-e não são considerados vulnerabilidades corrigidas.
+Esses alertas constituem o registro histórico da auditoria da 1.0.0, anterior às correções e à nova auditoria da 1.1.0.
 
 ## Estado do desenvolvimento
 
@@ -365,7 +388,7 @@ e não são considerados vulnerabilidades corrigidas.
 | 06   | APK definitivo e publicação  | Validada  |
 
 O escopo funcional da versão 1.0.0 está implementado
-e validado. A versão 1.1.0 é candidata a release e aguarda validação final em DEV e aprovação explícita de produção.
+e validado. A versão 1.1.0 está ativa e homologada em produção, com 20/20 testes funcionais aprovados. O APK final está aprovado para publicação no GitHub Releases.
 
 O APK de produção da 1.0.0 foi instalado e validado em dispositivo Android físico, sem dependência do Metro Bundler.
 
