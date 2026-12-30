@@ -942,3 +942,31 @@ Data: 30/12/2026.
 - Ambiente de produção preservado.
 - Estado: concluída.
 - Próxima etapa: 1.2.01C — cadastro profissional e PIN independente.
+
+### Fase 1.2.01C-A — Cadastro e PIN profissional, backend DEV
+
+Data: 30/12/2026.
+
+- Base: commit `fd90309`, fundação 0013 homologada no DEV e branch sincronizada.
+- Candidata 0014: duas RPCs de cadastro DEV, com conta e sessão Auth verificadas, flag de cadastro desativada inicialmente, lista privada vazia e temporária. Cadastro atômico, estado pendente e declaração de maioridade sem promover para verificada.
+- PIN profissional com hash separado e revisão inicial, sem acesso direto, sem substituição por reenvio. Não há desbloqueio, troca de perfil real, recuperação ou verificação administrativa; não há sessão profissional nem permissão de ler pensamentos.
+- Contratos, decisões candidatas, limites e roteiro em [14_CONNECT_DEV_ENROLLMENT.md](14_CONNECT_DEV_ENROLLMENT.md). UI do cadastro fica no bloco B; sessão e rate limit de PIN profissional em bloco posterior, antes de qualquer acesso real.
+- Preparados preflight de 13 marcadores, suite de 30 casos SQL sintéticos e postflight de 7 marcadores; execução PostgreSQL DEV ainda pendente, aprovação separada exigida. Não reexecutar a suite histórica de ausência de RPCs da 0013 contra o schema 0014.
+- Regressão da cópia de validação: ESLint, TypeScript, 60/60 testes automatizados anteriores. Sem alterações no cliente, dependências, versão, APK ou produção.
+- Próximo passo: preflight no DEV, autorização explícita da migration, execução SQL e regressão. Não ligar flags fora da transação de testes nesta etapa.
+
+### Homologação da fase 1.2.01C-A
+
+Data: 30/12/2026.
+
+- Migration 0014 aplicada exclusivamente no DEV.
+- Preflight executado após a aplicação da migration.
+- Cadastro profissional SQL: 30/30.
+- Verificação pós-rollback: 7/7.
+- Auditoria de segurança V11: 8/8.
+- Regressão Android: 4/4.
+- Connect e cadastro experimental desativados.
+- Dados sintéticos removidos.
+- Nenhuma alteração em produção realizada nesta etapa.
+- Estado: fase 1.2.01C-A concluída.
+- Próxima etapa: 1.2.01C-B — interface de cadastro profissional.
