@@ -1,7 +1,7 @@
 import { router, Tabs, useFocusEffect } from 'expo-router';
 import * as ScreenCapture from 'expo-screen-capture';
 
-import { Brain, Folder } from 'lucide-react-native';
+import { Brain, CalendarDays, Folder, UserRound, UsersRound } from 'lucide-react-native';
 
 import { useCallback, useRef, useState } from 'react';
 
@@ -17,6 +17,7 @@ import {
   readInactivityMinutes,
 } from '@/services/inactivity-settings.service';
 
+import { connectPreviewEnabled } from '@/features/connect/connect-preview-access';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 import { privacyService } from '@/services/privacy.service';
@@ -253,7 +254,7 @@ export default function VaultLayout() {
 
             tabBarLabelStyle: {
               fontFamily: theme.fonts.medium,
-              fontSize: 12,
+              fontSize: connectPreviewEnabled ? 10 : 12,
             },
           }}
         >
@@ -274,6 +275,47 @@ export default function VaultLayout() {
               tabBarIcon: ({ color, size }) => <Folder color={color} size={size} />,
             }}
           />
+          <Tabs.Protected guard={connectPreviewEnabled}>
+            <Tabs.Screen
+              name="connect-preview"
+              listeners={{
+                tabPress: () => {
+                  invalidateVaultSessions();
+                  touch();
+                },
+              }}
+              options={{
+                title: 'Connect',
+                tabBarIcon: ({ color, size }) => <UsersRound color={color} size={size} />,
+              }}
+            />
+            <Tabs.Screen
+              name="agenda-preview"
+              listeners={{
+                tabPress: () => {
+                  invalidateVaultSessions();
+                  touch();
+                },
+              }}
+              options={{
+                title: 'Agenda',
+                tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} />,
+              }}
+            />
+            <Tabs.Screen
+              name="profile-preview"
+              listeners={{
+                tabPress: () => {
+                  invalidateVaultSessions();
+                  touch();
+                },
+              }}
+              options={{
+                title: 'Perfil',
+                tabBarIcon: ({ color, size }) => <UserRound color={color} size={size} />,
+              }}
+            />
+          </Tabs.Protected>
         </Tabs>
       </View>
     </VaultActivityContext.Provider>

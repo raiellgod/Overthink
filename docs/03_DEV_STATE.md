@@ -888,3 +888,30 @@ Estado: fase 1.2.00, escopo funcional consolidado (29 decisões aprovadas); docu
 - [12_CONNECT_ACCEPTANCE.md](12_CONNECT_ACCEPTANCE.md) — matriz de aceitação planejada.
 
 Próximo passo: revisar e incorporar a documentação em release/1.2, confirmar baseline e evidências reais; fechar fase 1.2.00 somente após aprovação. Nenhuma alteração de código ou infraestrutura nesta entrega.
+
+### Fase 1.2.01A — Prévia visual Android DEV
+
+Data: 30/12/2026.
+
+- Escopo e documentação registrados na branch `release/1.2`, commit `d69f737` enviado ao origin, conforme evidência do terminal.
+- Implementação candidata: abas Connect, Agenda e Perfil, com dados fictícios, estados vazios e demonstração do perfil profissional. Nenhuma permissão profissional real, vínculo, compartilhamento, discussão ou agendamento é criado.
+- A prévia exige Android, bundle de desenvolvimento, usuário autenticado, URL DEV esperada, flag v11 ativa e `EXPO_PUBLIC_CONNECT_PREVIEW=true`. As rotas são protegidas pelo guard de navegação; esta proteção visual não substitui autorização server-side.
+- Sessões de cofre são invalidadas ao entrar nas novas abas; o bloqueio existente permanece. O perfil profissional é uma demonstração local e não altera papéis de conta.
+- Validação em cópia de código: ESLint, TypeScript e testes automatizados 60/60 (50 regressões existentes e 10 verificações da política de prévia).
+- Android DEV real, incluindo regressão de PIN, bloqueio e retirada da flag, ainda pendente.
+- Nenhuma migration, nova dependência, alteração do Supabase de produção, mudança de versionamento ou build EAS.
+- Próximo passo: aplicar o pacote na branch de desenvolvimento, homologar em dispositivo real, registrar os resultados e somente então fechar este bloco. O uso de dados reais do Connect continua proibido até a validação dos gates de segurança.
+
+### Encerramento da fase 1.2.01A
+
+Data: 30/12/2026.
+
+- Testes automatizados: 60/60 aprovados.
+- Homologação Android DEV: 12/12 aprovada.
+- Navegação com cinco abas validada.
+- Prévia pessoal e profissional aprovada.
+- Proteções de PIN e bloqueio preservadas.
+- Isolamento da prévia DEV validado.
+- Nenhuma alteração no banco de produção.
+- Estado: concluída.
+- Próxima etapa: 1.2.01B — estrutura de perfis.
