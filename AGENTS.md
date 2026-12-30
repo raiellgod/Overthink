@@ -44,7 +44,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 The canonical project documentation is located in `docs/`.
 
-- Follow the approved 1.0 scope.
+- Follow the current approved version scope; older specifications are historical where superseded.
 - Read `docs/03_DEV_STATE.md` before making changes.
 - Use pnpm for dependency management.
 - Use TypeScript and React Native StyleSheet.
@@ -61,7 +61,17 @@ The canonical project documentation is located in `docs/`.
 - Follow the approved 1.1 specification in docs/04_VERSION_1_1.md.
 - The 1.1 specification supersedes conflicting 1.0 requirements.
 - Preserve the 1.0 release and its Git tag.
-- Work on the release/1.1 branch.
+- The 1.1 development branch was release/1.1; preserve it as historical.
 - Never delete existing production data during migrations.
 - Prioritize usability without abandoning server-side security.
 - Update docs/03_DEV_STATE.md after each validated phase.
+
+## Overthink — Version 1.2 (Connect)
+
+- Follow docs/07_CONNECT_1_2.md and its linked design, architecture, security, roadmap, and acceptance documents; they supersede the 1.1 specification only for explicitly approved Connect behavior. Preserve all other 1.1.1 behavior.
+- Use release/1.2 for development, after confirming the 1.1.1 baseline. Do not alter the stable main or previous tags during development.
+- The initial documentation is a planning baseline, not an implementation or a compliance certification. Mark proposed technical decisions as such; resolve them at the relevant phase gate.
+- Do not modify production, repeat the 1.1 cutover, or apply migrations without separate explicit approval. Keep Connect disabled for real users until the security/privacy/regulatory gates pass.
+- Use only synthetic fixtures in DEV. Never place patient content, PINs, credentials or identifying verification documents in Git, logs, chat, notifications or analytics.
+- Enforce patient/professional scopes and revocation on the server for every operation. An active link by itself does not authorize any content. Preserve the custom PIN keypad and separate profile sessions.
+- Update docs/03_DEV_STATE.md with real evidence after each validated phase; never mark a planned test as passed.

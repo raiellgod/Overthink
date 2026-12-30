@@ -8,8 +8,8 @@
 - Plataforma: Android.
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
-- Planejamento funcional e arquitetura aprovados.
-- Estado: 1.1.1 homologada em produção (10/10 testes Android); APK aprovado para publicação.
+- Base 1.1.1 homologada; planejamento 1.2.0 em revisão técnica.
+- Estado: 1.1.1 homologada em produção (10/10 testes Android); APK aprovado para publicação. Connect 1.2.0 em planejamento; não implementado.
 
 ## Cronograma de desenvolvimento da 1.0.0 (histórico)
 
@@ -865,3 +865,26 @@ Data: 30/12/2026.
 - Atualização sem desinstalação ou perda de dados validada.
 - Nenhuma migration ou alteração no banco de dados.
 - Estado: aprovado para publicação no GitHub Releases.
+
+## Overthink 1.2.0 — Connect
+
+Data: 30/12/2026.
+
+Estado: fase 1.2.00, escopo funcional consolidado (29 decisões aprovadas); documentação técnica inicial preparada para revisão. Nenhuma fase de implementação, migration, build ou teste da versão 1.2 executada.
+
+- Baseline: 1.1.1 homologada em DEV (10/10), regressão automatizada (50/50) e produção (10/10). Tag v1.1.1 criada e enviada. A publicação/download do APK no GitHub não foi reconfirmada nesta etapa.
+- Branch proposta: `release/1.2`; conferir criação e sincronização antes da implementação.
+- Preservar app.json/package.json em 1.1.1 e versionCode 3 até a etapa de versionamento planejada; não alterar banco de produção nem repetir cutover 1.1.
+- Escopo: contas com dois perfis no mesmo Android, profissionais verificados manualmente, vínculo e compartilhamento explícitos, discussões, agenda, preparação/reflexão privadas, push neutro e painel administrativo web restrito.
+- Modelo técnico e controles são propostas a validar, incluindo classificação regulatória, retenção, arquitetura criptográfica, risco residual, cancelamento e recorrência. O gate de segurança impede dados reais até aprovação.
+
+### Documentação Connect
+
+- [07_CONNECT_1_2.md](07_CONNECT_1_2.md) — registro canônico dos requisitos.
+- [08_CONNECT_DESIGN.md](08_CONNECT_DESIGN.md) — navegação e fluxos.
+- [09_CONNECT_ARCHITECTURE.md](09_CONNECT_ARCHITECTURE.md) — arquitetura incremental e contratos conceituais.
+- [10_CONNECT_SECURITY.md](10_CONNECT_SECURITY.md) — segurança, privacidade e bloqueios de release.
+- [11_CONNECT_ROADMAP.md](11_CONNECT_ROADMAP.md) — fases, gates e implantação.
+- [12_CONNECT_ACCEPTANCE.md](12_CONNECT_ACCEPTANCE.md) — matriz de aceitação planejada.
+
+Próximo passo: revisar e incorporar a documentação em release/1.2, confirmar baseline e evidências reais; fechar fase 1.2.00 somente após aprovação. Nenhuma alteração de código ou infraestrutura nesta entrega.
