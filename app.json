@@ -2,7 +2,7 @@
   "expo": {
     "name": "Overthink",
     "slug": "overthink",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "overthink",
@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.raielgodinho.overthink",
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "output": "server",

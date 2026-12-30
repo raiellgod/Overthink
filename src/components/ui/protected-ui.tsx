@@ -14,8 +14,9 @@ import {
   View,
 } from 'react-native';
 
-import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
+import { AuthButton, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
 
+import { PinInput } from '@/components/ui/pin-input';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 import { PrivacyError } from '@/services/privacy.service';
@@ -169,19 +170,13 @@ export function PinPrompt<T>({
 
       <Text style={styles.promptDescription}>{description}</Text>
 
-      <AuthInput
+      <PinInput
         label="PIN de privacidade"
         value={pin}
         onChangeText={(value) => {
           setPin(value.replace(/\D/g, '').slice(0, 6));
         }}
-        keyboardType="number-pad"
-        secureTextEntry
-        autoComplete="off"
-        importantForAutofill="no"
-        autoCorrect={false}
-        contextMenuHidden
-        maxLength={6}
+
         editable={!busy}
       />
 

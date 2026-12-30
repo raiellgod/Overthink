@@ -11,27 +11,28 @@ ideias sem expor seus conteúdos na interface do aplicativo.
 
 | Informação    | Detalhe                      |
 | ------------- | ---------------------------- |
-| Versão        | 1.1.0                        |
+| Versão        | 1.1.1                        |
 | Plataforma    | Android                      |
 | Idioma        | Português brasileiro         |
 | Desenvolvedor | Raiel Godinho                |
-| Estado        | 1.1.0 homologada em produção |
+| Estado        | 1.1.1 homologada em produção |
 
 ## Download
 
 A distribuição oficial é realizada pelo GitHub Releases.
 
-- [Overthink 1.1.0 — release oficial](https://github.com/raiellgod/Overthink/releases/tag/v1.1.0)
+- [Baixar versão mais recente](https://github.com/raiellgod/Overthink/releases/latest)
+- [Overthink 1.1.0 — histórico](https://github.com/raiellgod/Overthink/releases/tag/v1.1.0)
 - [Overthink 1.0.0 — histórico](https://github.com/raiellgod/Overthink/releases/tag/v1.0.0)
 
-A versão 1.0.0 foi substituída: ela não acessa o conteúdo no backend migrado. Utilize a versão 1.1.0.
+A versão 1.0.0 foi substituída: ela não acessa o conteúdo no backend migrado. Utilize a versão 1.1.1.
 
 ### Instalação
 
 1. Acesse a página da release.
 2. Baixe o arquivo APK disponível.
 3. Autorize a instalação, se solicitado pelo Android.
-4. Se já utiliza o Overthink 1.0.0, instale o novo APK sobre o anterior, sem desinstalar ou limpar os dados.
+4. Se já utiliza uma versão anterior do Overthink, instale o novo APK sobre o anterior, sem desinstalar ou limpar os dados.
 5. Abra o Overthink e entre na sua conta ou realize seu cadastro.
 
 O aplicativo necessita de conexão com a internet
@@ -282,6 +283,24 @@ pnpm audit --prod
 
 ## Testes e validação
 
+### Encerramento do hotfix 1.1.1
+
+Data: 30/12/2026.
+
+- Corrigido o ciclo de bloqueio causado pelo preenchimento automático do Google nos campos de PIN.
+- Implementado teclado numérico próprio para entrada de PIN.
+- Homologação Android DEV: 10/10.
+- Testes automatizados: 50/50.
+- ESLint, TypeScript e Prettier aprovados.
+- Build Android de produção concluído.
+- Package e assinatura compatíveis com a versão anterior.
+- Versão: 1.1.1.
+- versionCode: 3.
+- Homologação Android em produção: 10/10.
+- Atualização sem desinstalação ou perda de dados validada.
+- Nenhuma migration ou alteração no banco de dados.
+- Estado: aprovado para publicação no GitHub Releases.
+
 ### Validação da versão 1.1.0
 
 Homologação concluída em 22/12/2026.
@@ -388,7 +407,7 @@ Esses alertas constituem o registro histórico da auditoria da 1.0.0, anterior �
 | 06   | APK definitivo e publicação  | Validada  |
 
 O escopo funcional da versão 1.0.0 está implementado
-e validado. A versão 1.1.0 está ativa e homologada em produção, com 20/20 testes funcionais aprovados. O APK final está aprovado para publicação no GitHub Releases.
+e validado. A versão 1.1.0 está ativa e homologada em produção, com 20/20 testes funcionais aprovados. A versão 1.1.1 foi homologada em produção em 30/12/2026, com 10/10 testes aprovados.
 
 O APK de produção da 1.0.0 foi instalado e validado em dispositivo Android físico, sem dependência do Metro Bundler.
 

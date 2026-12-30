@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
+import { AuthButton, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
 
 import { ActivityTextInput } from '@/components/ui/activity-text-input';
 
+import { PinInput } from '@/components/ui/pin-input';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 
@@ -27,31 +28,19 @@ export function PinFields({
 
   return (
     <View style={styles.fields}>
-      <AuthInput
+      <PinInput
         label="Novo PIN individual"
         value={pin}
         onChangeText={(value) => onPinChange(normalize(value))}
-        keyboardType="number-pad"
-        secureTextEntry
-        maxLength={6}
-        autoComplete="off"
-        importantForAutofill="no"
-        autoCorrect={false}
-        contextMenuHidden
+
         editable={!disabled}
       />
 
-      <AuthInput
+      <PinInput
         label="Confirme o PIN"
         value={confirmation}
         onChangeText={(value) => onConfirmationChange(normalize(value))}
-        keyboardType="number-pad"
-        secureTextEntry
-        maxLength={6}
-        autoComplete="off"
-        importantForAutofill="no"
-        autoCorrect={false}
-        contextMenuHidden
+
         editable={!disabled}
       />
     </View>
