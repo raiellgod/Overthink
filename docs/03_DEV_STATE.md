@@ -1,15 +1,15 @@
 # Overthink — Estado de desenvolvimento
 
-Última atualização: 22/12/2026.
+Última atualização: 30/12/2026.
 
 ## Estado geral
 
-- Versão validada: 1.1.0.
+- Versão validada: 1.1.1.
 - Plataforma: Android.
 - Repositório: https://github.com/raiellgod/Overthink
 - Branch principal: main.
 - Planejamento funcional e arquitetura aprovados.
-- Estado: 1.1.0 ativa e homologada em produção (20/20 testes Android); APK aprovado para publicação.
+- Estado: 1.1.1 homologada em produção (10/10 testes Android); APK aprovado para publicação.
 
 ## Cronograma de desenvolvimento da 1.0.0 (histórico)
 
@@ -37,7 +37,7 @@
 - Consultar a documentação oficial das tecnologias.
 - Não sacrificar segurança ou testes para cumprir prazos.
 - Não implementar funcionalidades fora do escopo.
-- Não planejar versões posteriores à 1.0.
+- Planejar novas versões somente após aprovação do escopo.
 - Atualizar este documento com evidências reais.
 
 ## Fase 00 — Ambiente e repositório
@@ -847,3 +847,21 @@ Data: 30/12/2026.
 - Nenhuma alteração no banco de dados.
 - Estado: aprovado para geração do APK de produção.
 - Versão 1.1.1, versionCode 3.
+
+## Encerramento do hotfix 1.1.1
+
+Data: 30/12/2026.
+
+- Corrigido o ciclo de bloqueio causado pelo preenchimento automático do Google nos campos de PIN.
+- Implementado teclado numérico próprio para entrada de PIN.
+- Homologação Android DEV: 10/10.
+- Testes automatizados: 50/50.
+- ESLint, TypeScript e Prettier aprovados.
+- Build Android de produção concluído.
+- Package e assinatura compatíveis com a versão anterior.
+- Versão: 1.1.1.
+- versionCode: 3.
+- Homologação Android em produção: 10/10.
+- Atualização sem desinstalação ou perda de dados validada.
+- Nenhuma migration ou alteração no banco de dados.
+- Estado: aprovado para publicação no GitHub Releases.

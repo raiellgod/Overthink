@@ -1,8 +1,8 @@
 # Overthink 1.1.0 — procedimento de release
 
-Estado em 22/12/2026: cutover concluído e homologação de produção aprovada (20/20). Publicação do APK no GitHub Releases pendente.
+Estado em 22/12/2026: cutover concluído e homologação de produção aprovada (20/20). Release 1.1.0 publicada no GitHub.
 
-As seções 1 a 4 registram o procedimento executado, não instruções para repetir a migração em produção. A etapa restante é a publicação.
+As seções 1 a 4 registram o procedimento executado, não instruções para repetir a migração em produção. O procedimento da versão 1.1.0 está encerrado.
 
 ## 1. DEV
 
@@ -85,3 +85,21 @@ A versão 1.1.0 está ativa e homologada em produção. A atualização sobre a 
 O histórico de migrations da produção foi controlado manualmente; não executar `supabase db push`, reaplicar migrations ou repetir o cutover sem uma nova análise do ambiente. Não restaurar backups antigos indiscriminadamente após novas escritas.
 
 O APK final está aprovado para distribuição. A publicação no GitHub Releases depende da conclusão do merge, da tag `v1.1.0` e do envio do APK verificado. A tag e a release anteriores devem permanecer preservadas.
+
+## Encerramento do hotfix 1.1.1
+
+Data: 30/12/2026.
+
+- Corrigido o ciclo de bloqueio causado pelo preenchimento automático do Google nos campos de PIN.
+- Implementado teclado numérico próprio para entrada de PIN.
+- Homologação Android DEV: 10/10.
+- Testes automatizados: 50/50.
+- ESLint, TypeScript e Prettier aprovados.
+- Build Android de produção concluído.
+- Package e assinatura compatíveis com a versão anterior.
+- Versão: 1.1.1.
+- versionCode: 3.
+- Homologação Android em produção: 10/10.
+- Atualização sem desinstalação ou perda de dados validada.
+- Nenhuma migration ou alteração no banco de dados.
+- Estado: aprovado para publicação no GitHub Releases.
