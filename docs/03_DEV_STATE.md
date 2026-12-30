@@ -825,3 +825,25 @@ A versão 1.1.0 está ativa e homologada em produção. A atualização sobre a 
 O histórico de migrations da produção foi controlado manualmente; não executar `supabase db push`, reaplicar migrations ou repetir o cutover sem uma nova análise do ambiente. Não restaurar backups antigos indiscriminadamente após novas escritas.
 
 O APK final está aprovado para distribuição. A publicação no GitHub Releases depende da conclusão do merge, da tag `v1.1.0` e do envio do APK verificado. A tag e a release anteriores devem permanecer preservadas.
+
+## Hotfix 1.1.1 — entrada de PIN no Android
+
+- Incidente reportado após a publicação de 1.1.0: sugestões de credenciais salvas do Google podem aparecer ao digitar qualquer PIN e provocar um ciclo de bloqueio por perda de foco.
+- Hipótese: janelas de preenchimento automático podem causar perda de foco ou mudança de estado do aplicativo. A causa deve ser confirmada em dispositivo real.
+- Correção candidata: substituir os campos nativos de PIN por um teclado numérico próprio, com entrada mascarada, seis dígitos, exclusão e limpeza. Os campos de autenticação de conta e a chave de recuperação não foram alterados.
+- Preservados: validações no servidor, proteção de captura, bloqueio por perda real de foco, inatividade, sessões e dados de produção. Nenhuma migration, dependência ou alteração de configuração de produção.
+- Verificação local da candidata: TypeScript e ESLint aprovados; regressão automatizada existente 50/50 aprovada.
+- Pendente: homologação no Android DEV com preenchimento automático Google habilitado, validação de PIN universal e individual, criação e alteração de PIN, recuperação, exclusão, bloqueio e expiração. Não publicar antes da aprovação real.
+- A versão e o versionCode permanecem inalterados nesta etapa de desenvolvimento; incrementar para 1.1.1 e 3 antes de gerar o APK de produção, após homologação e conferência dos builds existentes.
+
+### Homologação do hotfix 1.1.1
+
+Data: 30/12/2026.
+
+- Homologação Android DEV: 10/10 testes aprovados.
+- Teclado numérico próprio aprovado.
+- Conflito com preenchimento automático do Google corrigido nos testes.
+- Proteções de segurança preservadas.
+- Nenhuma alteração no banco de dados.
+- Estado: aprovado para geração do APK de produção.
+- Versão 1.1.1, versionCode 3.

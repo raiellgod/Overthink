@@ -35,6 +35,7 @@ import {
   type VaultSort,
 } from '@/components/vault/v11-entry-order';
 import { V11PinManagement } from '@/components/vault/v11-pin-management';
+import { PinInput } from '@/components/ui/pin-input';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 import { VaultActivityContext, useVaultActivity } from '@/contexts/vault-activity';
@@ -183,27 +184,17 @@ function VaultEditor({
               </View>
               {individual && (
                 <>
-                  <AuthInput
+                  <PinInput
                     label="Novo PIN individual"
                     value={pin}
-                    secureTextEntry
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    autoComplete="off"
-                    contextMenuHidden
-                    importantForAutofill="no"
+
                     editable={!busy}
                     onChangeText={(v) => setPin(v.replace(/\D/g, '').slice(0, 6))}
                   />
-                  <AuthInput
+                  <PinInput
                     label="Confirmar PIN individual"
                     value={confirm}
-                    secureTextEntry
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    autoComplete="off"
-                    contextMenuHidden
-                    importantForAutofill="no"
+
                     editable={!busy}
                     onChangeText={(v) => setConfirm(v.replace(/\D/g, '').slice(0, 6))}
                   />

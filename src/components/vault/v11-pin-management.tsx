@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { AppState, Keyboard, StyleSheet, Text } from 'react-native';
 
-import { AuthButton, AuthInput, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
+import { AuthButton, AuthMessage, AuthScreen } from '@/components/auth/auth-ui';
+import { PinInput } from '@/components/ui/pin-input';
 import { colors } from '@/constants/colors';
 import { theme } from '@/constants/theme';
 import type { EntryPinChange } from '@/services/v11-vault.service';
@@ -45,16 +46,10 @@ function SecretInput({
   onChange: (value: string) => void;
 }) {
   return (
-    <AuthInput
+    <PinInput
       label={label}
       value={value}
-      secureTextEntry
-      keyboardType="number-pad"
-      maxLength={6}
-      autoComplete="off"
-      contextMenuHidden
-      importantForAutofill="no"
-      autoCorrect={false}
+
       editable={!busy}
       onChangeText={(v) => onChange(digits(v))}
     />

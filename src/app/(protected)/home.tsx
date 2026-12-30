@@ -20,6 +20,7 @@ import {
   AuthMessage,
   AuthScreen,
 } from '@/components/auth/auth-ui';
+import { PinInput } from '@/components/ui/pin-input';
 import { colors } from '@/constants/colors';
 import { useAuth } from '@/providers/auth-provider';
 import {
@@ -399,14 +400,11 @@ export default function HomePage() {
         )}
 
         {(mode === 'change' || mode === 'rotate') && (
-          <AuthInput
+          <PinInput
             label="PIN atual"
             value={pin}
             onChangeText={(value) => updatePin(value, setPin)}
-            keyboardType="number-pad"
-            secureTextEntry
-            maxLength={6}
-            autoComplete="off"
+
             editable={!busy}
           />
         )}
@@ -430,25 +428,19 @@ export default function HomePage() {
 
         {(mode === 'setup' || mode === 'change' || mode === 'recover') && (
           <>
-            <AuthInput
+            <PinInput
               label="Novo PIN"
               value={newPin}
               onChangeText={(value) => updatePin(value, setNewPin)}
-              keyboardType="number-pad"
-              secureTextEntry
-              maxLength={6}
-              autoComplete="off"
+
               editable={!busy}
             />
 
-            <AuthInput
+            <PinInput
               label="Confirmar PIN"
               value={confirmation}
               onChangeText={(value) => updatePin(value, setConfirmation)}
-              keyboardType="number-pad"
-              secureTextEntry
-              maxLength={6}
-              autoComplete="off"
+
               editable={!busy}
             />
           </>

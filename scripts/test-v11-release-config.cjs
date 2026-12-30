@@ -19,9 +19,9 @@ const env = {
 };
 const resolve = (values) => getConfig({ env: values })({ config });
 test('release version and package identity', () => {
-  assert.equal(pkg.version, '1.1.0');
-  assert.equal(config.version, '1.1.0');
-  assert.equal(config.android.versionCode, 2);
+  assert.equal(pkg.version, '1.1.1');
+  assert.equal(config.version, '1.1.1');
+  assert.equal(config.android.versionCode, 3);
   assert.equal(resolve(env).android.package, 'com.raielgodinho.overthink');
 });
 test('DEV package isolated; production database disallowed in DEV', () => {
