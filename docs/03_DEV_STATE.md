@@ -915,3 +915,30 @@ Data: 30/12/2026.
 - Nenhuma alteração no banco de produção.
 - Estado: concluída.
 - Próxima etapa: 1.2.01B — estrutura de perfis.
+
+### Fase 1.2.01B — Fundação privada de identidade
+
+Data: 30/12/2026.
+
+- Base: commit `e53a2a0`, homologação Android DEV 12/12 da prévia, branch `release/1.2` sincronizada.
+- Candidata 0013: controle de ativação desligado, elegibilidade e perfil profissional privados, estados de revisão e pré-condição interna; sem RPC pública, sem PIN profissional ainda, sem acesso a pensamentos, sem alterações no cofre.
+- Modelo e decisões candidatas em [13_CONNECT_IDENTITY_FOUNDATION.md](13_CONNECT_IDENTITY_FOUNDATION.md). Preparação parcial do schema da fase 1.2.02 do roadmap canônico.
+- Regressão em cópia de validação: ESLint, TypeScript e testes automatizados 60/60 aprovados, sem mudanças no cliente.
+- SQL: preflight de leitura e suite com 30 verificações preparados; execução PostgreSQL DEV ainda pendente. Não instalar a migration até aprovação explícita e conferência de ambiente; não ativar Connect ou aceitar dados reais.
+- Próximo passo: conferir preflight no Overthink DEV, aprovar a aplicação pontual, homologar SQL e regressão do cofre, registrar resultados reais. Produção não alterada.
+
+### Encerramento da fase 1.2.01B
+
+Data: 30/12/2026.
+
+- Preflight DEV: 8/8 aprovado.
+- Migration 0013 aplicada manualmente no DEV.
+- Testes SQL Connect: 30/30 aprovados.
+- Auditoria SQL do cofre v11: 8/8 aprovada.
+- Regressão Android DEV: 10/10 aprovada.
+- Regressão automatizada em cópia de validação: 60/60.
+- Estrutura privada de identidade profissional validada.
+- Flag Connect desativada.
+- Ambiente de produção preservado.
+- Estado: concluída.
+- Próxima etapa: 1.2.01C — cadastro profissional e PIN independente.
