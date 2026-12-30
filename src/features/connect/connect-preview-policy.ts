@@ -19,3 +19,10 @@ export function isConnectPreviewAllowed(environment: ConnectPreviewEnvironment):
     environment.vaultFlag === 'true'
   );
 }
+
+export function isEnrollmentAllowed(
+  previewAllowed: boolean,
+  enrollmentFlag: string | undefined,
+): boolean {
+  return previewAllowed === true && enrollmentFlag === 'true';
+}

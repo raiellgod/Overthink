@@ -10,6 +10,9 @@ import {
   SectionTitle,
   Status,
 } from '@/components/connect/connect-preview-ui';
+import { ConnectEnrollment } from '@/components/connect/connect-enrollment';
+import { connectEnrollmentEnabled } from '@/features/connect/connect-enrollment-access';
+import { useAuth } from '@/providers/auth-provider';
 import { useConnectPreviewAccess } from '@/features/connect/connect-preview-access';
 
 type ProfessionalSection = 'home' | 'patients' | 'threads' | 'agenda' | 'profile';
@@ -44,10 +47,15 @@ const professionalExamples = {
   },
 } as const;
 
-function ProfileContent() {
+function ProfileContent({ accessToken }: { accessToken: string }) {
+  const [enrollment, setEnrollment] = useState(false);
   const [professionalPreview, setProfessionalPreview] = useState(false);
   const [section, setSection] = useState<ProfessionalSection>('home');
   const [showExamples, setShowExamples] = useState(true);
+
+  if (enrollment && connectEnrollmentEnabled) {
+    return <ConnectEnrollment accessToken={accessToken} onBack={() => setEnrollment(false)} />;
+  }
 
   if (professionalPreview) {
     const example = professionalExamples[section];
@@ -103,7 +111,15 @@ function ProfileContent() {
           label="Visualizar prévia profissional"
           onPress={() => setProfessionalPreview(true)}
         />
-        <PreviewAction label="Solicitar perfil profissional (em breve)" secondary />
+        <PreviewAction
+          label={
+            connectEnrollmentEnabled
+              ? 'Solicitar perfil profissional (DEV)'
+              : 'Solicitar perfil profissional (em breve)'
+          }
+          onPress={connectEnrollmentEnabled ? () => setEnrollment(true) : undefined}
+          secondary
+        />
       </PreviewCard>
     </PreviewPage>
   );
@@ -111,6 +127,7 @@ function ProfileContent() {
 
 export default function ProfilePreviewRoute() {
   const permitted = useConnectPreviewAccess();
-  if (!permitted) return null;
-  return <ProfileContent />;
+  const { session, user, loading, error, recoveryPending } = useAuth();
+  if (!permitted || !session || !user || loading || error || recoveryPending) return null;
+  return <ProfileContent key={user.id} accessToken={session.access_token} />;
 }

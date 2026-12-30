@@ -970,3 +970,35 @@ Data: 30/12/2026.
 - Nenhuma alteração em produção realizada nesta etapa.
 - Estado: fase 1.2.01C-A concluída.
 - Próxima etapa: 1.2.01C-B — interface de cadastro profissional.
+
+### Fase 1.2.01C-B — Interface de cadastro profissional DEV
+
+Data: 30/12/2026.
+
+- Base: commit `c95cedd` da branch `release/1.2`, backend 0014 homologado (30/30 SQL, 7/7 postflight, 8/8 segurança V11, 4/4 Android).
+- Perfil passa a oferecer cadastro experimental apenas com a guarda da prévia e a flag adicional `EXPO_PUBLIC_CONNECT_ENROLLMENT_DEV=true`. A consulta de status do servidor exige conta sintética temporariamente autorizada. Connect global continua desligado.
+- Formulário de Psicologia/Psiquiatria, declaração de maioridade, PIN independente e confirmação pelo teclado próprio; validação local sem substituir regras servidor; consulta de situação pendente. Nenhuma alternância para perfil real.
+- Ações vinculadas ao token Auth vigente na origem, sem retry da RPC; resposta incerta exige nova consulta explícita. Dados e PIN em memória durante formulário, sem persistência adicional; descarte ao sair, bloquear ou perder foco. PINs são limpos após tentativa. Nenhuma alteração de migrations, dependências ou versão do aplicativo.
+- Lint, TypeScript e testes automatizados em cópia de validação: 84/84 (60 regressão + 24 novos). Android DEV, teste real de RPC com conta sintética, isolamento e limpeza final pendentes.
+- Roteiro, decisões candidatas e limites em [15_CONNECT_ENROLLMENT_UI.md](15_CONNECT_ENROLLMENT_UI.md). Não autorizar contas reais, não ligar Connect global, não aplicar migration nem alterar produção. A autorização temporária no DEV exige aprovação separada.
+
+### Encerramento da fase 1.2.01C-B
+
+Data: 30/12/2026.
+
+- Interface de cadastro profissional homologada no DEV.
+- Testes automatizados em copia de validacao: 84/84.
+- Homologacao de psicologo: 12/12.
+- Homologacao de psiquiatra: 8/8.
+- Isolamento e regressao Android: 4/4.
+- Auditoria de integridade SQL: 7/7.
+- Postflight apos limpeza: 7/7.
+- Auditoria de seguranca V11: 8/8.
+- Total: 130/130 testes e verificacoes aprovados.
+- Cadastro experimental e Connect global desativados.
+- Registros sinteticos de cadastro removidos.
+- Contas Auth existentes e dados pessoais preservados pela limpeza seletiva.
+- Falhas de transporte cobertas por testes automatizados; teste real de interrupcao do envio permanece pendente antes da release.
+- Nenhuma alteracao em producao.
+- Estado: fase concluida no DEV.
+- Proxima etapa: 1.2.01C-C - autenticacao e sessao profissional independente.

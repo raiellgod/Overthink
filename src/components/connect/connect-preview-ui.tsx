@@ -9,7 +9,9 @@ export function PreviewPage({
   title,
   description,
   children,
+  enrollment = false,
 }: {
+  enrollment?: boolean;
   title: string;
   description?: string;
   children: ReactNode;
@@ -19,10 +21,15 @@ export function PreviewPage({
       style={styles.page}
       contentContainerStyle={styles.pageContent}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps={enrollment ? 'handled' : 'never'}
     >
       <View style={styles.notice}>
         <LockKeyhole size={16} color={colors.accent} />
-        <Text style={styles.noticeText}>PRÉVIA DEV · Dados fictícios, nenhuma ação real</Text>
+        <Text style={styles.noticeText}>
+          {enrollment
+            ? 'CADASTRO DEV · Apenas dados fictícios'
+            : 'PRÉVIA DEV · Dados fictícios, nenhuma ação real'}
+        </Text>
       </View>
       <Text accessibilityRole="header" style={styles.title}>
         {title}
